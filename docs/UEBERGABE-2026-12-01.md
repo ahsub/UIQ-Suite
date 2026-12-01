@@ -166,3 +166,57 @@
 - `uiq-archive`: `backups/tr/tr_backup_2026-12-01T045355Z.json.gz` und `.meta.json` (`5b71ebb`)
 - Auswertungsskript unverändert: `uiq-devtools/trackrecord-runde2/runde2_eval.py` 1.1.4 (`2cd642d`)
 - Vorheriges Protokoll: `UIQ-Suite/docs/UEBERGABE-2026-11-30.md`
+
+---
+
+## Nachtrag 01.12.2026, ca. 07:20–08:05 Uhr MEZ — Optionsstudie H20 und SUITE №79
+
+**Status:** Nur Dokumentation auf Prüf-Branches. Keine Änderung an `main` von `regime-test` (`2e060b0`) und `UIQ-Suite` (bis auf diesen Nachtrag), keine Änderung an Produktionscode, Registry, Workflows oder Runde 2. Kein Freeze, keine Auswertung, kein Merge. Keine Renditedaten von PUT/BXM/SPX-TR/T-Bill gesichtet; gelesen wurden nur Regime-Eingaben (VIX, VIX3M, GEX) auf Vorhandensein und Datum.
+**Zweck:** Festhalten der Entscheidung, eine Options-Weiterentwicklung erst nach Evidenzprüfung zu erwägen, des geparkten Präregistrierungsentwurfs H20 nach sieben Review-Runden und der Nebenbefunde.
+
+### N1. Anlass und Entscheidung
+
+- Reviewer-Einschätzung (ChatGPT) zur Weiterentwicklung von UIQ zu einem persönlichen Decision Support System mit „Options Decision Engine“.
+- Claude-Einordnung: Teile existieren bereits (fünf Optionsstrategien mit Coaching-Kette, IVP, EIC-Schritt 7); Trade Assistant mit echten Optionsketten gehört nach der Entscheidung vom 24.08.2026 ins separate Options-Modul; Public-Ausgabe regulatorisch ausgeschlossen; der Nutzen der Regimeklassifikation ist nicht belegt (№34 nicht bestanden, H1/H3/H4 nicht bestätigt, Runde 2 laufend).
+- **Entscheidung Axel:** erst den Nutzen der Regimeklassifikation nachweisen, dann gegebenenfalls Optionslogik entwickeln („Beweisbarkeit vor neuen Features“, 24.09.2026). Regimeabhängigkeit und wirtschaftlicher Nutzen sind zwei getrennte Nachweise; ein signifikanter Interaktionstest ist kein Erfolgskriterium.
+- Terminpräzisierung (Axel): Die primäre h7/60-Auswertung von Runde 2 ist frühestens um den 19.02.2027 möglich; der Termin um den 06.01.2027 betrifft nur die deskriptive h7/30-Auswertung.
+
+### N2. Stände
+
+| Arbeit | Ablage | Stand | Review |
+|---|---|---|---|
+| Präregistrierungsentwurf H20 „Regimeabhängigkeit systematischer Optionsschreibe-Strategien (Cboe PUT/BXM)“ | `regime-test` → Branch `h20-optionsstudie-cboe-entwurf`, `docs/preregistration/H20_optionsstudie_cboe_ENTWURF.md` | Rev. H20.7, `63c6547`, SHA-256 `2a95d81fe8f20347…` | Methodikstand abgenommen (7. Runde), **geparkt** |
+| SUITE.md v4.47, Backlog №79 „UIQ Options Decision Engine – Evidenzprüfung“ | `UIQ-Suite` → Branch `review-suite-79-options-evidenz` | `6287dbd` | inhaltlich abgenommen, **PARKED**, nicht gemergt |
+
+Revisionskette H20 (alle auf dem Branch erhalten): H20.0 `3fecc72` · H20.1 `96ff055`/`7c5c042` · H20.2 `b1acc30` · H20.3 `10406f8` · H20.4 `46628e0` · H20.5 `342ec01` · H20.6 `5cf9f44` · H20.7 `63c6547`.
+
+### N3. Inhalt H20 (Rev. H20.7, Kurzfassung)
+
+- **Paare:** PUT bzw. BXM gegen S&P 500 Total Return und gegen Cash (T-Bill). Keine Nachbildung von UIQ-Strategien, keine Long Calls, keine Handelsregel.
+- **Regime:** `classify_regime_v2()` unverändert; GEX des vorhergehenden NYSE-Handelstags (Temporal Integrity); fehlende Regime-Eingabe → NEUTRAL (keine stille Klassifikation ohne GEX-Regel); exogener NYSE-Kalender (XNYS), Datenlücken verkürzen die Zeitachse nie.
+- **Fenster:** Regimetage 03.05.2011–05.11.2026, Renditetage 04.05.2011–06.11.2026 (endet vor dem Stichprobenbeginn von Runde 2).
+- **Ebene 1:** Wald-Test auf Regimeabhängigkeit (4 Tests, Holm), nur bei m ≥ 2 zulässigen Regimen; NEUTRAL- und nicht zulässige Regimetage bleiben in der HAC-Regression (eigene Dummies).
+- **Ebene 2 (Erfolgsentscheidung, risikoadjustiert):** Sharpe-Differenz ΔS_R je Paar und Regime, stationärer Block-Bootstrap (L = 20, B = 10.000, PCG64, Seed 20261201, Verschiebungsmethode, nicht studentisiert), Holm über 4 · m Vergleiche.
+- **Positives Ergebnis** nur bei fünf Bedingungen: Holm-signifikant, ΔS_R ≥ 0,20 (begründet, monetäres Äquivalent ΔS_R · σ_X,R), Kostenabschlag 1,0 Prozentpunkt p. a., kein schlechteres 1-%-Quantil gegenüber Buy & Hold, Vorzeichen ohne GEX-Regel robust. Schwellen beim Freeze festzulegen.
+- **T-Bill:** DTB3 (Diskontbasis) → Investment Yield i = 365·d/(360 − 91·d), einfache Abgrenzung r_f,t = i_(t−1) · Δ_t/365; letzter DTB3-Wert höchstens 5 Handelstage fortgeschrieben.
+- **n_trials (DSR):** vorher 42 (`H4_makro_achse.md`, Z. 82); H20 ergibt 50/54/58 bei m = 2/3/4; mit vorher eingefrorenem H18 51/55/59; H19 kein DSR-Kandidat (Prognosegüte statt Sharpe-Auswahl).
+- **Freeze-Voraussetzungen:** Runde 2 abgeschlossen und ausgewertet; Datenherkunft und Nutzungsrechte (Cboe PUT/BXM, SPX-TR, DTB3, VIX/VIX3M, GEX); Indexmethodik PUT/BXM (Dividenden, Verzinsung); Schwellen; Lückenprüfung.
+
+### N4. Nebenbefunde
+
+1. **`regime-test/data/market_data.csv` (zu K10, Temporal Integrity):** `prepare_data.py` (Z. 185) füllt mit `ffill().bfill()`. VIX3M (echt ab 18.09.2009) und DIX/GEX (echt ab 02.05.2011) stehen dort mit rückwärts aufgefüllten Werten bis 1990. Fenster ab 2011 sind in den ersten Monaten 2011 betroffen. In H20 ausdrücklich ausgeschlossen; keine Korrektur in dieser Session.
+2. **`VIX_History.csv`** enthält im Fenster 32 Zeilen an Nicht-NYSE-Handelstagen (z. B. 30.05.2022), an denen GEX und VIX3M fehlen.
+3. **`classify_regime_v2()`** liefert bei fehlendem GEX kein NEUTRAL, sondern lässt nur die GEX-Regel weg.
+4. **PUT/BXM-Dateien** in `regime-test/data/` ohne Herkunftsdatei; PUT erst ab 2007 täglich. Der Cboe-Abrufweg war aus der Session nicht erreichbar (Proxy).
+
+### N5. Fehler und Korrekturen
+
+- **Quellenangabe n_trials = 42:** Im H19-Entwurf (`e1af744`) und im Übergabeprotokoll vom 30.11.2026 (Abschnitt 7) fälschlich `docs/literatur/README.md` zugeschrieben; richtig ist `docs/preregistration/H4_makro_achse.md`, Z. 82. H19 bleibt wie vereinbart unverändert; Korrektur beim H19-Review.
+- **H20-Reviewbefunde, in den Revisionen behoben:** Wald-Test beantwortete die Forschungsfrage nicht (H20.1); Untergrenze n_trials widersprach dem Abbruchkriterium, Bootstrap-Nullverteilung nicht reproduzierbar definiert (H20.2); NEUTRAL-Tage hätten die Zeitreihe gestaucht (H20.3); Fensterbeginn passte nicht zur Renditezuordnung (H20.4); Kalender hing von der Datenvollständigkeit ab (H20.5); T-Bill wie Indexstand behandelt, Mindestzahl auf Regimetage statt Beobachtungen bezogen (H20.6); Potenzform der Zinsabgrenzung aus H6 ungeprüft übernommen, Standardabweichungsregel für Cash-Paare unklar (H20.7).
+
+### N6. Offene Punkte aus diesem Nachtrag
+
+- **H6-Review:** Die Tagesverzinsung der T-Bill-Rate verwendet die Potenzform (Branch `h5-saisonalitaet-entwurf`, Abschnitt 3); H20 verwendet die einfache Abgrenzung.
+- **H19-Review:** Quellenangabe n_trials korrigieren; „1 Kandidat“ ausdrücklich auf die Hypothesenfamilie beziehen (kein DSR-Kandidat).
+- **K10:** Befund `market_data.csv` (ffill/bfill) bei der nächsten Überarbeitung von `docs/literatur/README.md` aufnehmen.
+- **№79-Verweis** auf „Rev. H20.1“ beim späteren Merge auf die dann gültige Fassung anheben.
