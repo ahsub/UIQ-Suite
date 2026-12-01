@@ -249,6 +249,8 @@ Revisionskette H20 (alle auf dem Branch erhalten): H20.0 `3fecc72` · H20.1 `96f
 
 Die früheren Prüf-Branches `review-suite-79-…`, `review-suite-80-…`, `review-suite-81-…` bleiben unverändert stehen (Inhalt ist auf `main`).
 
+Die in M2 aufgeführten Stände bilden den Zustand zum Zeitpunkt der Erstellung dieses Nachtrags ab; die Dokumentations-Commits `0a7b394` und `81379e9` wurden anschließend per Fast-Forward auf `main` übernommen.
+
 ### M3. Nicht erledigt / offene Punkte
 
 1. **Merge №80/№81:** nicht freigegeben. Vorher Entscheidung über die betrieblichen Folgen: Sperre „Beste Chancen“ im Live-Betrieb (№80) und Mehrkosten des Digest (№81; Schätzung in `ABNAHME-81` Abschnitt 10: etwa +0,31 USD je Nacht synchron, etwa +0,16 USD im Batch, nur Momentum gemessen; Preise am 01.12.2026 gegen die offizielle Preisliste geprüft, Generator-Konstanten stimmen überein; Übertragbarkeit auf andere Strategien nicht gemessen).
