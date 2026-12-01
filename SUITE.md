@@ -1,8 +1,8 @@
 # Investment-Suite — Dachdokument
 
 
-**Version:** 4.46
-**Stand:** 25.11.2026
+**Version:** 4.47
+**Stand:** 01.12.2026
 **Ablage:** `ahsub/UIQ-Suite/SUITE.md` (Single Source; Kopie in ko-aggregator/docs ist Verweis-Stub)
 **Geltung:** Verbindlich für alle Suite-Module. Bei Widerspruch zwischen diesem Dokument und einer Modul-STRATEGIE gilt: Grundgesetze und Konsistenz-Standards aus SUITE.md schlagen Modul-Regeln; fachliche Modul-Spezifika bleiben Sache der Module.
 **Fortschreibung:** Claude, versioniert, analog den Modul-Strategiedokumenten.
@@ -2647,10 +2647,47 @@ Eine gemeinsame Einstiegsseite als Klammer nach außen: die vier/fünf Module mi
 
     *Verwandt mit: №64 (Nachtrag Optionsbewertung, Messregel M5), №72; Präregistrierung Runde 2 in `regime-test` (Commit `d9c382d`).*
 
+79. **UIQ Options Decision Engine – Evidenzprüfung (neu 01.12.2026)**
+
+    **Status:** PARKED · nur Dokumentation · **keine Implementierung, keine Änderung der Produktionslogik** · Aktivierung erst nach abgeschlossener und ausgewerteter Runde 2 und gesonderter Freigabe durch Axel
+    **Anlass:** Reviewer-Einschätzung zur Weiterentwicklung von UIQ vom Market-State-System zu einem persönlichen Decision Support System (01.12.2026). Axels Entscheidung vom selben Tag: **erst den Nutzen der Regimeklassifikation nachweisen, dann darauf aufbauende Optionslogik entwickeln** (Leitlinie „Beweisbarkeit vor neuen Features“, 24.09.2026).
+
+    **Dieser Eintrag ist keine bestätigte strategische Erweiterung.** Er hält nur fest, welche Annahme vor jedem Bau geprüft werden muss.
+
+    | Punkt | Festlegung |
+    |---|---|
+    | Ziel | Prüfen, ob CSP- und Covered-Call-Strategien in bestimmten UIQ-Regimen einen risikoadjustierten Vorteil gegenüber Buy & Hold bzw. Cash bieten |
+    | Referenzen | Cboe S&P 500 PutWrite Index (PUT) und Cboe S&P 500 BuyWrite Index (BXM) |
+    | Vergleich | Buy & Hold (S&P 500 Total Return) und Cash (T-Bill) |
+    | Regimezuordnung | `classify_regime_v2()` unverändert, vorab festgelegt |
+    | Evidenzgrundlage | Präregistrierungsentwurf **H20** in `regime-test` (`docs/preregistration/H20_optionsstudie_cboe_ENTWURF.md`, Branch `h20-optionsstudie-cboe-entwurf`, Commit `3fecc72`), geparkt |
+    | Voraussetzung | Runde 2 abgeschlossen und ausgewertet (primäre h7/60-Auswertung frühestens um den 19.02.2027; der Termin um den 06.01.2027 betrifft nur die deskriptive h7/30-Auswertung) |
+    | Spätere Umsetzung | nur bei positivem Ergebnis von H20, ausschließlich im separaten Options-Modul (Entscheidung 24.08.2026), ausschließlich EIC; keine Orderempfehlung, keine automatische Ausführung; nachvollziehbare Entscheidungsunterstützung mit Datenqualitätskontrolle und dokumentierten Ausschlussgründen |
+    | Public-Modus | ausgeschlossen (Nähe zur Anlageberatung; BaFin-Voranfrage offen) |
+
+    **Methodische Grenzen (verbindlich für jede spätere Interpretation):**
+    - PUT und BXM sind systematische Indexstrategien mit eigenen Regeln, **keine** Nachbildung von UIQ-Strategien (`csp_wheel`, `atmna`, `cc`, `collar`, `weekly_income`) oder Axels Trades. Kapitalbindung, Cash-Verzinsung, Drawdowns, Volatilität und Transaktionskosten müssen vergleichbar behandelt werden.
+    - Long Calls sind nicht Gegenstand der Vorprüfung (andere Risikostruktur, bräuchten Optionshistorien).
+    - **Keine Vermischung mit Runde 2:** Die Optionsstudie beeinflusst weder Stichprobe noch Hypothesen noch Auswertung von Runde 2; ihr Evaluationsfenster endet vor dem Stichprobenbeginn von Runde 2 (09.11.2026).
+
+    | Arbeit | Status |
+    |---|---|
+    | Runde 2 Track Record | laufend, unverändert |
+    | Optionsstudie Cboe (H20) | geparkt |
+    | Präregistrierungsentwurf | Vorbereitung erlaubt |
+    | Konfirmatorische Auswertung | nicht freigegeben |
+    | Options Decision Engine | nicht freigegeben |
+    | Produktionsänderungen | keine |
+
+    **Bereits vorhanden (Ist-Stand, nicht Teil dieses Eintrags):** fünf Optionsstrategien mit Coaching-Kette und regimeabhängiger Ampel, IVP-Integration, EIC-Schritt 7 (Strike/DTE ohne Live-Optionsketten).
+
+    *Verwandt mit: №34 (Regime-Gate-Backtest nicht bestanden), №64, №75 (Leitregel: keine externe Zahl ohne eigene Präregistrierung), №77 (B4 Options-Track-Record, B5 Semantik POST_PANIC_REVERSION); Entscheidung Options-Modul 24.08.2026; Ontologie STYLE/SETUP/VEHICLE.*
+
 ## Fortschreibungshistorie
 
 | Version | Datum | Änderung |
 |---|---|---|
+| 4.47 | 01.12.2026 | №79 UIQ Options Decision Engine – Evidenzprüfung als PARKED-Backlog (nur Doku, keine Implementierung): Aktivierung erst nach abgeschlossener und ausgewerteter Runde 2; Evidenzgrundlage geparkter Präregistrierungsentwurf H20 (`regime-test`, Cboe PUT/BXM gegen SPX-TR und Cash, `classify_regime_v2()` unverändert); spätere Umsetzung nur Options-Modul/EIC; №78 bleibt für den Ludwig-Backlog reserviert. |
 | 4.46 | 25.11.2026 | Nachtrag zu №64 (Fassung 4, extern abgenommen 25.11.2026, nur Doku): Statuskorrektur (`score_options_atmna()` seit 16.09.2026 implementiert, Regeln seit 18.08.2026 in der Registry; Implementierung ≠ Quellentreue ≠ Nutzen), Abgleich mit der Primärquelle (Abweichungen Einstieg, Qualität, Volatilitätsmetrik, Gewinnmitnahme, Earnings-Gate auch für ATM/NA), Messregeln M1–M6 (M3 spezifikationspflichtig), B3a/B3b. Keine Score-, Registry- oder Gate-Änderung; Status von №64 unverändert. |
 | 4.45 | 25.11.2026 | №77 Track-Record-Audit 24.11.2026: Folgepunkte als Backlog (nur Doku): P0 B2 `dataAsOf` je Snapshot/Ticker, B1 tatsächlich angewandte Gates inkl. MCM-Faktoren, B4 Kennzeichnung „Basiswert-Referenz“; P1 B3a/B3b, B7, B5; P2 B6, B8. Quelle `docs/AUDIT-TRACKRECORD-STRESS-2026-11-24.md` (v2) und Nachtrag vom 25.11.2026; Runde 2 präregistriert in `regime-test` (`d9c382d`). Externe Abnahme 25.11.2026. Freeze unverändert, keine Umsetzung. |
 | 4.44 | 03.10.2026 | №76 Externe Value-/DCF-Listen: Discovery-Universum und Value × Momentum-Crossover als Forschungs-Backlog (nur Doku, ENTWURF): Leitregel „externe Listen nur als Discovery-Universum“ (erbt №75); Vorprüfungsbefunde (kleine Schnittmenge, Spalte „Valuation“ ungeklärt, Earnings-Abdeckung); Verwendungsarten A Beobachten / B einmalige Auswertung / C Research-Run im separaten Repository `uiq-research` (nur Option, kein „Aggregator light“; Architekturentscheidung Axel + Review 03.10.2026: Einbahnstraße, maximale Isolation, keine Plattform auf Vorrat, Repo erst nach Vorstudie); Phasen A–D, Abbruchregel, Reihenfolge nach P1 #5; kein Bau. |
