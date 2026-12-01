@@ -1182,7 +1182,7 @@ async function fetchIndicatorRegistryVersion() {
 // verglichen — bei Abweichung LAUT warnen statt still zu veralten.
 // Netzwerkfehler beim Vergleich selbst dürfen den Hauptlauf nicht brechen
 // (§4-Grundsatz, wie bei fetchIndicatorRegistryVersion oben).
-const KO_MODULES_VENDOR_DRIFT_COMMIT = 'e36fbb4';  // Stand 01.12.2026 (ko-prompts.js v2.56.0, SUITE №81 Gate-Kontext und Belegpflicht, Prüf-Branch impl-81-strategie-ausgaben; ko-markov.js unveraendert). Vorher: e82508a (28.09.2026, v2.55.0). Davor: (ko-prompts.js v2.55.0, Public-UI-Bereinigung Batch 1: Makro-KI-Prompt deskriptiv, KO-Positionsgroessen-Kriterium entfernt; ko-markov.js unveraendert). Vorher: 475cf2a (23.09.2026, v2.54.4).
+const KO_MODULES_VENDOR_DRIFT_COMMIT = '6fabca4';  // Stand 01.12.2026 (ko-prompts.js v2.56.1, SUITE №81 Gate-Kontext und Belegpflicht inkl. Nachtrag Abschnitt 9, Prüf-Branch impl-81-strategie-ausgaben; ko-markov.js unveraendert). Vorher: e82508a (28.09.2026, v2.55.0). Davor: (ko-prompts.js v2.55.0, Public-UI-Bereinigung Batch 1: Makro-KI-Prompt deskriptiv, KO-Positionsgroessen-Kriterium entfernt; ko-markov.js unveraendert). Vorher: 475cf2a (23.09.2026, v2.54.4).
 const KO_MODULES_VENDOR_FILES = ['ko-prompts.js', 'ko-markov.js'];
 
 async function checkVendorDrift() {
