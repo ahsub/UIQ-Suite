@@ -220,3 +220,49 @@ Revisionskette H20 (alle auf dem Branch erhalten): H20.0 `3fecc72` · H20.1 `96f
 - **H19-Review:** Quellenangabe n_trials korrigieren; „1 Kandidat“ ausdrücklich auf die Hypothesenfamilie beziehen (kein DSR-Kandidat).
 - **K10:** Befund `market_data.csv` (ffill/bfill) bei der nächsten Überarbeitung von `docs/literatur/README.md` aufnehmen.
 - **№79-Verweis** auf „Rev. H20.1“ beim späteren Merge auf die dann gültige Fassung anheben.
+
+---
+
+## Nachtrag 2 01.12.2026, ca. 14:45–16:50 Uhr MEZ — SUITE №80/№81: Dokumentation, Umsetzung auf Prüf-Branches, KI-Test
+
+### M1. Ablauf und Entscheidungen
+
+- **№81 angelegt und abgenommen (Dokumentation):** Befunde aus der öffentlichen Momentum-Ausgabe vom 01.12.; Präzisierungen nach Review (P1 drei Ebenen und gleiche Datenbasis, P2 VCP-Beleggrenze, Reproduzierbarkeit). **№80** nach Review um A3 (Grün = Auswahlberechtigung), A4 (gleiche Skala, Ist-Stand der Schwellen), A7 (fehlende Strategie-ID, Score 0 ≠ fehlender Score) und A9 (deterministische Auswahl vor dem KI-Aufruf) ergänzt.
+- **Freigabe Axel „1, 2, 3“:** Merge der Dokumentation №79 → №80 → №81 auf `main`; Implementierungsaufträge №80 und №81 auf Prüf-Branches.
+- **Entscheidungen Axel nach Implementierungs-Review:**
+  - A: Breakdown = `sBreakdown ≥ 55` UND `sBreakdown ≥ sFading` (Richtungsregel des Aggregators); Fading bleibt `sFading ≥ 70`; Bären-Schwelle 55 für Fading während Runde 2 nicht übernommen.
+  - B: fünf Kandidaten je Strategie nur als Darstellungsgrenze; Hinweis „nur Top 20 des Leaderboards, keine Aussage über das Universum“.
+  - C: Gate und Kandidaten nicht nachweislich aus derselben Datenbasis → №80 gesperrt (`GATE_DATA_BASIS_UNVERIFIED`), №81 übergibt kein Gate („nicht übergeben“). Keine serverseitige Gate-Berechnung während Runde 2.
+  - D: KI-Vorher-/Nachher-Test lokal, 5 Läufe je Stand, Modell des Digest (`claude-sonnet-4-6`).
+- **KI-Test:** Serie 1 FAIL (1 echter Verstoß Abschnitt 9, 5 Fehlalarme); Korrekturen Prompt (`6fabca4`) und Klassifikator (zwei Review-Runden); Serie 2 REVIEW_REQUIRED, einziger prüfpflichtiger Treffer manuell geprüft: kein Verstoß. Reviewer: №81 inhaltlich abnahmefähig mit dokumentiertem manuellen Prüfvorbehalt. Einzelheiten und Prüfsummen: `docs/ABNAHME-81-2026-12-01.md`.
+
+### M2. Stände (keiner der Implementierungs-Branches gemergt, nichts deployt)
+
+| Repository | Branch | Commit | Inhalt |
+|---|---|---|---|
+| UIQ-Suite | `main` | `d2a2742` | SUITE v4.49: №79 (PARKED), №80, №81 (Dokumentation, inhaltlich identisch mit den abgenommenen Ständen `6287dbd`, `96624df`, `52a743c`) |
+| axel-scanner | `impl-80-beste-chancen` | `0d6f4f4` | v517: `selectBestOpportunities()`, Fehlerzustände, Sperre `GATE_DATA_BASIS_UNVERIFIED`; Tests `tests/best-opportunity.test.js` 42/42; Code-Review abgeschlossen |
+| axel-scanner | `impl-81-strategie-ausgaben` | `113429d` | v518 (auf №80): Pin `ko-prompts.js` → `6fabca4`, `_strategyGateForPrompt()` liefert ohne Datenbasis-Nachweis `null`; Testskript `tests/strategy-output-81.test.js` |
+| ko-modules | `impl-81-strategie-ausgaben` | `6fabca4` | `ko-prompts.js` 2.56.1 (Vorgänger `e36fbb4` = 2.56.0) |
+| UIQ-Suite | `impl-81-digest-vendor` | `3961f39` | Vendor-Kopie = `ko-modules@6fabca4`, Drift-Pin `6fabca4`; Generator-Tests grün |
+| UIQ-Suite | `doc-abnahme-81-uebergabe` | (dieser Commit) | `docs/ABNAHME-81-2026-12-01.md` und dieser Nachtrag, zur Prüfung |
+
+Die früheren Prüf-Branches `review-suite-79-…`, `review-suite-80-…`, `review-suite-81-…` bleiben unverändert stehen (Inhalt ist auf `main`).
+
+### M3. Nicht erledigt / offene Punkte
+
+1. **Merge №80/№81:** nicht freigegeben. Vorher Entscheidung über die betrieblichen Folgen: Sperre „Beste Chancen“ im Live-Betrieb (№80) und Mehrkosten des Digest (№81; Schätzung in `ABNAHME-81` Abschnitt 10: etwa +0,31 USD je Nacht synchron, etwa +0,16 USD im Batch, nur Momentum gemessen, Preise aus den Generator-Konstanten, nicht gegen die aktuelle Preisliste geprüft).
+2. **Gate-Datenbasis (№80 C, №81 P1):** nach Runde 2 lösen — Datenstand am Gate oder Berechnung aus demselben Snapshot. Bis dahin `_gateDataBasisVerified()` = `false`.
+3. **Regimeabhängige Fading-Schwelle** (Aggregator: 70 im Bullen-Zweig, 55 über `bestShort` im Bären-Zweig, NEUTRAL-Zweig 50): Folgepunkt nach Runde 2.
+4. **Verweis „Rev. H20.1“ in №79:** beim nächsten Dokumentationsstand auf die gültige Revision H20.7 anheben (beim Merge bewusst nicht geändert).
+5. **Rohdaten der KI-Testserien** (mit Tickern) liegen lokal unter `~/uiq-test81/`; Ablage im privaten `uiq-archive` erst nach Freigabe von Schreibzugriff.
+6. **Samstag 05.12.:** Archiv-Commit des TR-Backups in `uiq-archive`, `archived=true` und Archiv-Commit in ko-aggregator nach dem verzögerten Freitagslauf prüfen (unverändert aus dem Hauptteil).
+
+### M4. Fehler und Korrekturen dieses Nachtrags
+
+- **P1 zunächst nicht erfüllt (Claude):** Die erste Umsetzung übergab Gate und Kandidatenstand nur getrennt, statt die abgenommene Fehlerregel einzuhalten. Vom Reviewer beanstandet; korrigiert durch Entscheidung C.
+- **Breakdown-Schwelle (Claude):** erste Umsetzung `sBreakdown ≥ 55` ohne Richtungsbedingung; korrigiert nach Entscheidung A.
+- **Abnahmelogik des KI-Tests (Claude):** erste Fassung hätte fehlgeschlagene oder abgeschnittene Läufe als bestanden zählen können; korrigiert in `e017aa6`.
+- **Treffererkennung (Claude):** Mustersuche ohne Verneinungserkennung (5 Fehlalarme in Serie 1); erste Klassifikator-Fassung mit zu weiter Regel N1 (Wortabstand) und fehlenden Verneinungsformen („keineswegs“, „keinesfalls“). Korrigiert in `8a4f87d` und `113429d`, jeweils nach Review und vor Serie 2.
+- **Prompt (Claude):** Gleichstandsregel galt nicht ausdrücklich für die Zusammenfassung in Abschnitt 9 (echter Verstoß in Serie 1, Lauf 1); korrigiert in `6fabca4`.
+- **Erster Teststart:** ungültiger API-Schlüssel, 10 × API_ERROR, korrekt als FAIL ausgewiesen; danach mit gültigem Schlüssel wiederholt.
