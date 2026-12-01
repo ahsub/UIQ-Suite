@@ -1,7 +1,7 @@
 # Investment-Suite — Dachdokument
 
 
-**Version:** 4.48
+**Version:** 4.49
 **Stand:** 01.12.2026
 **Ablage:** `ahsub/UIQ-Suite/SUITE.md` (Single Source; Kopie in ko-aggregator/docs ist Verweis-Stub)
 **Geltung:** Verbindlich für alle Suite-Module. Bei Widerspruch zwischen diesem Dokument und einer Modul-STRATEGIE gilt: Grundgesetze und Konsistenz-Standards aus SUITE.md schlagen Modul-Regeln; fachliche Modul-Spezifika bleiben Sache der Module.
@@ -2726,10 +2726,60 @@ Eine gemeinsame Einstiegsseite als Klammer nach außen: die vier/fünf Module mi
 
     *Verwandt mit: №72 (Score-Sättigung), №77 (B5 Semantik POST_PANIC_REVERSION), Single-Source-of-Truth-Umbau `runAlphaLbKI()` (06.09.2026), IVP-Integration (07.09.2026), Leitlinie „Beweisbarkeit vor neuen Features“ (24.09.2026).*
 
+81. **Strategie-Ausgaben: Gate-Kontext und Belegpflicht (neu 01.12.2026)**
+
+    **Status:** PRÜFAUFTRAG · nur Dokumentation · **keine Implementierung** · eigener Branch, eigener Diff, eigene Abnahme · Prompt- und Textänderungen (`ko-prompts.js` in `ko-modules`, ggf. `index.html` in `axel-scanner`) nur als separater Implementierungsauftrag nach Review dieses Eintrags und ausdrücklicher Freigabe durch Axel; Merge/Deployment erst danach
+    **Abgrenzung zu №80:** №80 regelt, **wer ausgewählt werden darf** (Auswahl- und Freigabelogik von „Beste Chancen“). №81 regelt, **was die KI über einen ausgewählten Titel behaupten darf** (inhaltliche Korrektheit und Belegbarkeit der Strategie-Ausgaben). Beide hängen zusammen, haben aber unterschiedliche Prüfgegenstände und Abnahmekriterien. №81 baut auf dem geprüften Stand von №80 auf, nicht auf einem parallelen Zweig (Merge-Reihenfolge №79 → №80 → №81).
+    **Anlass:** Öffentliche KI-Ausgabe „Momentum/SEPA-Setups“ (`long_minervini`, Top-15) vom 01.12.2026; Reviewer-Analyse und Code-Prüfung am selben Tag. Prüfgrundlage: ausgelieferter Prompt `ko-modules@e82508a/ko-prompts.js` (von `index.html` v516 geladen), `calc_vcp()` in `ko-aggregator/market_aggregator.py`, Snapshot `uiq-archive` `data/snapshots/2026-12-01_04.json.gz`.
+
+    **Befunde (belegt):**
+    1. **Gate-Kontext fehlt.** Die Ausgabe nennt den Markov-2.0-Filter (SHORT_OK, Indexebene) korrekt, erhält aber den Gate-Status der Strategie selbst nicht. In `ko-prompts.js` wird eine Strategie-Ampel nur im Morning-Briefing-Prompt verlangt (Z. 3287 ff.); die Strategie-Prompts bekommen keinen Gate-Status. Ein SEPA-Score von 100 steht damit ohne Freigabeebene im Text.
+    2. **„Bestätigte VCP-Muster“ ohne Volumenbeleg.** `calc_vcp()` (Z. 2167 ff.) erkennt ein VCP allein über Preisverengung und Trend. `vcpVolContraction` (Volumen der letzten Kontraktion zum 20-Tage-Schnitt; im Code < 0,6 = „stark getrocknet“) wird berechnet, ist aber keine Bedingung. Bei den drei genannten Titeln lag der Wert zwischen 0,94 und 1,19, also ohne Austrocknen des Volumens.
+    3. **„Ausbruchsvolumen“ ohne Ausbruch.** `vcpBreakoutVol` ist das Volumenverhältnis des letzten Tages. UIQ berechnet weder einen Pivot noch ein Ausbruchsereignis. Der Kasten „Strategieprinzip“ (`principleText`, Z. 5965) definiert den Einstieg aber über den Pivot „mit ansteigendem Volumen“ und verlangt ein Akkumulationsmuster. Der Kasten setzt also Kriterien, die UIQ nicht prüft, und die Ausgabe bestätigt sie scheinbar mit Feldern, die etwas anderes messen; ein ausgewiesener rückläufiger OBV wurde nicht als Widerspruch zum Akkumulationskriterium benannt.
+    4. **52W-Hoch und EMA50 vermischt.** Der Trade-off-Abschnitt verknüpft den Abstand zum 52-Wochen-Hoch mit einem „Rücksetzer zum EMA50“ (Anknüpfung an „idealerweise beim ersten Rücksetzer zum EMA50“ in `principleText`); der zweite Satz des Abschnitts ist ohne Aussage. Die EMA50-Abstände (+4,6 % bis +7,3 %) lagen vor und wurden nicht verwendet.
+    5. **Kennzahlen ohne öffentlich nachvollziehbare Quelle.** Die Zahlen zu Stop-Loss, realisiertem Durchschnittsverlust und -gewinn, Chance-Risiko-Verhältnis und Trefferquote sind fester Text in `principleText` und werden öffentlich mit „(Minervini)“ ausgegeben. Werk und Fundstelle stehen nur im internen Code-Kommentar (Z. 5956). Die Namensnennung ersetzt den Beleg nicht.
+    6. **Rangfolge bei Gleichstand (Ergänzung zur Prüfung im Review).** Die Ausgabe nennt die drei Titel in Abschnitt 3 und 9 in unterschiedlicher Reihenfolge und spricht in Abschnitt 3 und 7 von „höchstem Strategy Fit“ bzw. „höchster Übereinstimmung“, obwohl weitere Titel denselben gedeckelten SEPA-Score 100 hatten. `principleText` enthält bereits die Regel, gleichauf liegende Titel als „Top-Kohorte“ zu bezeichnen; sie wird nur teilweise eingehalten. Ursache der Sättigung selbst: siehe №72/№80, nicht Gegenstand dieses Eintrags.
+    7. **Score-Ebenen vermischt (Ergänzung zur Prüfung im Review).** „Grade A+“ (Composite-Score, rein technisch) und „SEPA 100“ (Strategie-Score) werden nebeneinander als gleichartige Belege angeführt.
+
+    **Korrekt dargestellt:** Regime-Kontext (SIDE, Stickiness unter 50 % als instabil, Markov-σ an der Schwelle, SHORT_OK als Indexfilter) und die Überdehnung eines Titels (RSI, Overheat-Score, Bollinger-Position).
+
+    **Arbeitspakete:**
+
+    | Nr. | Prüfgegenstand | Abnahmekriterium |
+    |---|---|---|
+    | P1 | Gate-Kontext | Strategie-Gate und Markov-Filter werden dem Prompt explizit übergeben und getrennt dargestellt |
+    | P2 | VCP | „Bestätigt“ nur bei nachgewiesenen Kriterien; Preisverengung und Volumenverhalten getrennt ausweisen |
+    | P3 | Ausbruch/Pivot | Kein bestätigter Ausbruch ohne berechneten Pivot und nachgewiesenes Ausbruchsereignis; Kriterien im Kasten „Strategieprinzip“, die UIQ nicht berechnet, werden als nicht geprüft gekennzeichnet |
+    | P4 | 52W / EMA50 | Keine Gleichsetzung der beiden Größen; explizite Guardrail für Abstand zum Hoch, EMA50 und Pivot |
+    | P5 | Quellen und Kennzahlen | Aussagen zu Stop-Loss, Rendite und Chance-Risiko-Verhältnis verweisen auf eine öffentlich nachvollziehbare Quelle (Werk, Fundstelle) oder werden als nicht öffentlich belegt gekennzeichnet |
+    | P6 | Gleichstand und Score-Ebenen (zur Entscheidung im Review) | Bei gleichem Strategie-Score keine Rangfolge und kein „höchster Fit“, durchgängig „Top-Kohorte“; Composite- und Strategie-Score getrennt benannt |
+
+    **Schutzregeln:**
+    - **Keine Scheingenauigkeit:** Fehlende Daten dürfen nicht durch sprachlich überzeugende Aussagen ersetzt werden.
+    - **Keine nachträgliche Umdeutung:** Ein hoher SEPA-Score darf nicht als Strategie-Freigabe oder konkrete Einstiegsempfehlung erscheinen.
+    - **Keine stillschweigende Erweiterung:** Literaturverzeichnis und Quellenfreigabe sind eigene Voraussetzungen. Solange das öffentliche Verzeichnis fehlt, darf ein interner Code-Kommentar nicht als öffentliche Quellenangabe ausgegeben werden.
+
+    **Abnahme (vor Merge):**
+    - Prüfung des Prompt-Diffs gegen P1–P6.
+    - **Vorher-/Nachher-Test der öffentlichen Ausgabe** auf Basis des Snapshots vom 01.12.2026: Die Ausgabe vor und nach der Korrektur wird archiviert und gegenübergestellt. Nachzuweisen ist, dass die in den Befunden 1–7 beschriebenen Aussagen nicht mehr auftreten, ohne dass sich Kandidatenauswahl, Scores oder Gate-Zuordnung ändern (identische Kandidatenmenge vorher/nachher).
+    - Wegen der Nichtdeterminiertheit der KI-Ausgabe: mehrere Läufe je Stand; die Anzahl wird im Implementierungsauftrag festgelegt.
+
+    **Nicht Teil dieses Auftrags (Runde 2 läuft):** Scoring, Schwellenwerte und Gates; Track Record und Runde 2; Aggregator einschließlich `calc_vcp()` und der bestehenden Regime-Logik; direkte Änderungen an `axel-scanner` ohne gesonderten Implementierungsauftrag. Ob UIQ künftig einen Pivot bzw. ein Ausbruchsereignis berechnet oder das Volumen zur VCP-Bedingung macht, ist eine Scoring-Frage und wird frühestens nach Runde 2 als eigener Punkt behandelt.
+
+    | Schritt | Berechtigung |
+    |---|---|
+    | №81 als Dokumentation auf Prüf-Branch (gestapelt auf №80) | erteilt (01.12.2026) |
+    | №81 unabhängig reviewen | danach |
+    | Änderung an `ko-prompts.js` bzw. `index.html` | separater Implementierungsauftrag, gezielter Schreibzugriff |
+    | Merge bzw. Deployment | erst nach Review und ausdrücklicher Freigabe, nach №80 |
+
+    *Verwandt mit: №72 (Score-Sättigung, Scoring-Audit), №80 (Kandidatenauswahl, A3/A8 Gate-Übergabe), Guardrail-Familie `KoPrompts.get()`, geplantes öffentliches Literaturverzeichnis.*
+
 ## Fortschreibungshistorie
 
 | Version | Datum | Änderung |
 |---|---|---|
+| 4.49 | 01.12.2026 | №81 Strategie-Ausgaben: Gate-Kontext und Belegpflicht – Prüfauftrag (nur Doku, keine Implementierung): Befunde aus der öffentlichen Momentum-Ausgabe vom 01.12. (fehlender Strategie-Gate-Kontext, VCP ohne Volumenbeleg, „Ausbruchsvolumen“ ohne Pivot, Vermischung 52W/EMA50, Kennzahlen ohne öffentliche Quelle, Gleichstand und Score-Ebenen); Arbeitspakete P1–P6, Schutzregeln, Vorher-/Nachher-Test auf Snapshot 01.12.; Scoring/Gates/Aggregator/Track Record ausgenommen (Runde 2). Gestapelt auf №80 (Merge-Reihenfolge №79 → №80 → №81). |
 | 4.48 | 01.12.2026 | №80 Alpha Desk „Beste Chancen“ – Prüfauftrag Kandidatenauswahl (nur Doku, keine Implementierung): belegte Ursache in `runBestOpportunityKI()` (v516: Sortierung nach Composite- statt Strategie-Score, Sättigung bei 100, keine Gate-Prüfung, alte Prompt-Familie ohne IVP, stiller Momentum-Fallback); Anforderungen A1–A8 (getrennte Darstellung je grüner Strategie, `NO_QUALIFIED_OPPORTUNITY`, unterscheidbare Fehlerzustände), Abnahmetests; Scoring/Gates/Aggregator/Track Record ausgenommen (Runde 2). Gestapelt auf №79 (Merge-Reihenfolge №79 vor №80). |
 | 4.47 | 01.12.2026 | №79 UIQ Options Decision Engine – Evidenzprüfung als PARKED-Backlog (nur Doku, keine Implementierung): Aktivierung erst nach abgeschlossener und ausgewerteter Runde 2; Evidenzgrundlage geparkter Präregistrierungsentwurf H20 (`regime-test`, Cboe PUT/BXM gegen SPX-TR und Cash, `classify_regime_v2()` unverändert); „positives Ergebnis“ nur nach H20 Abschnitt 3.3 (risikoadjustiert, wirtschaftliche Mindestgröße, Kostenabschlag) – Regimeabhängigkeit allein genügt nicht; spätere Umsetzung nur Options-Modul/EIC; №78 bleibt für den Ludwig-Backlog reserviert. |
 | 4.46 | 25.11.2026 | Nachtrag zu №64 (Fassung 4, extern abgenommen 25.11.2026, nur Doku): Statuskorrektur (`score_options_atmna()` seit 16.09.2026 implementiert, Regeln seit 18.08.2026 in der Registry; Implementierung ≠ Quellentreue ≠ Nutzen), Abgleich mit der Primärquelle (Abweichungen Einstieg, Qualität, Volatilitätsmetrik, Gewinnmitnahme, Earnings-Gate auch für ATM/NA), Messregeln M1–M6 (M3 spezifikationspflichtig), B3a/B3b. Keine Score-, Registry- oder Gate-Änderung; Status von №64 unverändert. |
