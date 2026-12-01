@@ -1,7 +1,7 @@
 # Investment-Suite — Dachdokument
 
 
-**Version:** 4.47
+**Version:** 4.48
 **Stand:** 01.12.2026
 **Ablage:** `ahsub/UIQ-Suite/SUITE.md` (Single Source; Kopie in ko-aggregator/docs ist Verweis-Stub)
 **Geltung:** Verbindlich für alle Suite-Module. Bei Widerspruch zwischen diesem Dokument und einer Modul-STRATEGIE gilt: Grundgesetze und Konsistenz-Standards aus SUITE.md schlagen Modul-Regeln; fachliche Modul-Spezifika bleiben Sache der Module.
@@ -2685,10 +2685,52 @@ Eine gemeinsame Einstiegsseite als Klammer nach außen: die vier/fünf Module mi
 
     *Verwandt mit: №34 (Regime-Gate-Backtest nicht bestanden), №64, №75 (Leitregel: keine externe Zahl ohne eigene Präregistrierung), №77 (B4 Options-Track-Record, B5 Semantik POST_PANIC_REVERSION); Entscheidung Options-Modul 24.08.2026; Ontologie STYLE/SETUP/VEHICLE.*
 
+80. **Alpha Desk „Beste Chancen“ – Prüfauftrag Kandidatenauswahl (neu 01.12.2026)**
+
+    **Status:** PRÜFAUFTRAG · nur Dokumentation · **keine Implementierung** · Umsetzung in `index.html` (`axel-scanner`) nur als separater Auftrag mit gezieltem Schreibzugriff, nach Review dieses Eintrags und ausdrücklicher Freigabe durch Axel; Merge/Deployment erst danach
+    **Anlass:** KI-Ausgabe „🎯 Beste Chancen — Top-5 über alle Strategien“ (Alpha Desk) vom 01.12.2026 bei Regime POST_PANIC_REVERSION und Strategie-Ampel „nur Mean Reversion grün“: Sie präsentierte fünf Momentum-Titel (alle Composite 100/A+) und erklärte einen davon zum „stärksten Mean-Reversion-Kandidaten“, obwohl dessen eigener MR-Score 0 betrug; Optionsaussagen stützten sich auf HVP statt auf vorhandene IVP-Daten. Reviewer-Analyse und Code-Prüfung am selben Tag.
+
+    **Ursache (belegt, ausgelieferter Stand v516 = `axel-scanner` `main` `d3391e6`, von Axel im Browser bestätigt; Snapshot `uiq-archive` `data/snapshots/2026-12-01_04.json.gz`):**
+    1. `runBestOpportunityKI()` sortiert alle Zeilen aller 15 Leaderboards nach `t.score || t.compositeScore`. Das Feld `score` der Leaderboard-Zeilen ist der technische **Composite-Score** des Titels (`calc_composite_score()`), nicht der Strategie-Score des Leaderboards. Mean-Reversion-Kandidaten haben strukturell einen niedrigen Composite-Score und erscheinen daher kaum.
+    2. Der Composite-Score ist bei 100 gekappt (Rohwert bis 125). Am 01.12. standen 60 Leaderboard-Zeilen bei 100; die stabile Sortierung löst Gleichstände nach der Leaderboard-Reihenfolge auf (`long_minervini` zuerst).
+    3. Die berechneten Strategie-Gates werden bei der Auswahl nicht berücksichtigt.
+    4. Prompt über die alte Familie `getKiSystemPrompt()` statt `KoPrompts.get()` (ohne 9-Punkte-Guardrails); HVP wird übergeben, `ivpPercentile` nicht; der Prompt erzwingt die Wahl eines „stärksten Kandidaten“; unbekanntes Leaderboard fällt still auf `'momentum'` zurück (Fehlerklasse wie in `runAlphaLbKI()`, behoben 06.09.2026).
+
+    **Anforderungen:**
+
+    | Nr. | Änderung | Absicherung |
+    |---|---|---|
+    | A1 | Rangfolge je Strategie nach deren **Strategie-Score** | Score-Semantik und Wertebereich je Strategie vorab dokumentiert |
+    | A2 | **Keine gemeinsame Top-5** über Strategien ohne dokumentierte Vergleichslogik | Darstellung **getrennt je freigegebener Strategie** |
+    | A3 | Nur Strategien mit **grünem Gate** gelten als freigegeben | Bedeutung von Gelb wird gesondert definiert; bis dahin gesperrt, nicht automatisch Handelsfreigabe |
+    | A4 | **Mindestschwellen** je Strategie | Bestehende Schwelle aus dem Code dokumentieren (Ausgangspunkt: Schwellen der Master-Shortlist in `build_leaderboards()`); existiert keine belastbare Schwelle, wird sie **nicht** für diesen Auftrag neu optimiert – die Strategie liefert bis zur Klärung keine qualifizierten Kandidaten |
+    | A5 | Zustand **`NO_QUALIFIED_OPPORTUNITY`** als reguläres Ergebnis | Keine Ersatzempfehlung, keine erzwungene Auswahl eines „stärksten Kandidaten“ |
+    | A6 | Prompt über `KoPrompts.get()` mit Guardrails | IVP und HVP getrennt benannt; Aussagen zu Optionsprämien nur auf IVP-Basis |
+    | A7 | **Unterscheidbare Fehlerzustände** statt Fallback | Unbekannte Strategie-ID, fehlender Strategie-Score und fehlende Gate-Information ergeben je einen eigenen, sichtbaren Fehlerzustand; nie leere Liste, nie Momentum-Fallback |
+    | A8 | Konsistente Übergabe | Kandidat, Strategie-ID, Strategie-Score und Gate werden gemeinsam übergeben und gemeinsam ausgegeben |
+
+    **Abnahmetests (vor Merge):**
+    - Snapshot 01.12.2026: Für die grüne Strategie Mean Reversion erscheinen die Spitzenkandidaten des MR-Leaderboards; es erscheint **kein** Titel aus einem nicht grünen Leaderboard.
+    - Jeder angezeigte Kandidat stammt nachweislich aus dem Leaderboard seiner angezeigten Strategie, und deren Gate ist grün (automatisch geprüft, nicht stichprobenartig).
+    - Künstlicher Fall ohne Kandidaten über der Mindestschwelle → `NO_QUALIFIED_OPPORTUNITY`.
+    - Künstliche Fälle für A7 (unbekannte Strategie-ID, fehlender Score, fehlendes Gate) → je der eigene Fehlerzustand.
+
+    **Nicht Teil dieses Auftrags (Runde 2 läuft):** Scoring (inkl. Deckelung von Composite- und MR-Score), Gates, Master-Shortlist im Aggregator, die Regime-Zuordnung über Teilstrings in `build_leaderboards()` („PANIC“ trifft auch POST_PANIC_REVERSION), Track Record und historische Opportunity-Daten. Diese Befunde werden als eigene Folgepunkte nach Runde 2 behandelt.
+
+    | Schritt | Berechtigung |
+    |---|---|
+    | №80 als Dokumentation auf Prüf-Branch | erteilt (01.12.2026) |
+    | №80 unabhängig reviewen | danach |
+    | `index.html` in `axel-scanner` ändern | separater Auftrag, gezielter Schreibzugriff |
+    | Merge bzw. Deployment | erst nach Review und ausdrücklicher Freigabe |
+
+    *Verwandt mit: №72 (Score-Sättigung), №77 (B5 Semantik POST_PANIC_REVERSION), Single-Source-of-Truth-Umbau `runAlphaLbKI()` (06.09.2026), IVP-Integration (07.09.2026), Leitlinie „Beweisbarkeit vor neuen Features“ (24.09.2026).*
+
 ## Fortschreibungshistorie
 
 | Version | Datum | Änderung |
 |---|---|---|
+| 4.48 | 01.12.2026 | №80 Alpha Desk „Beste Chancen“ – Prüfauftrag Kandidatenauswahl (nur Doku, keine Implementierung): belegte Ursache in `runBestOpportunityKI()` (v516: Sortierung nach Composite- statt Strategie-Score, Sättigung bei 100, keine Gate-Prüfung, alte Prompt-Familie ohne IVP, stiller Momentum-Fallback); Anforderungen A1–A8 (getrennte Darstellung je grüner Strategie, `NO_QUALIFIED_OPPORTUNITY`, unterscheidbare Fehlerzustände), Abnahmetests; Scoring/Gates/Aggregator/Track Record ausgenommen (Runde 2). Gestapelt auf №79 (Merge-Reihenfolge №79 vor №80). |
 | 4.47 | 01.12.2026 | №79 UIQ Options Decision Engine – Evidenzprüfung als PARKED-Backlog (nur Doku, keine Implementierung): Aktivierung erst nach abgeschlossener und ausgewerteter Runde 2; Evidenzgrundlage geparkter Präregistrierungsentwurf H20 (`regime-test`, Cboe PUT/BXM gegen SPX-TR und Cash, `classify_regime_v2()` unverändert); „positives Ergebnis“ nur nach H20 Abschnitt 3.3 (risikoadjustiert, wirtschaftliche Mindestgröße, Kostenabschlag) – Regimeabhängigkeit allein genügt nicht; spätere Umsetzung nur Options-Modul/EIC; №78 bleibt für den Ludwig-Backlog reserviert. |
 | 4.46 | 25.11.2026 | Nachtrag zu №64 (Fassung 4, extern abgenommen 25.11.2026, nur Doku): Statuskorrektur (`score_options_atmna()` seit 16.09.2026 implementiert, Regeln seit 18.08.2026 in der Registry; Implementierung ≠ Quellentreue ≠ Nutzen), Abgleich mit der Primärquelle (Abweichungen Einstieg, Qualität, Volatilitätsmetrik, Gewinnmitnahme, Earnings-Gate auch für ATM/NA), Messregeln M1–M6 (M3 spezifikationspflichtig), B3a/B3b. Keine Score-, Registry- oder Gate-Änderung; Status von №64 unverändert. |
 | 4.45 | 25.11.2026 | №77 Track-Record-Audit 24.11.2026: Folgepunkte als Backlog (nur Doku): P0 B2 `dataAsOf` je Snapshot/Ticker, B1 tatsächlich angewandte Gates inkl. MCM-Faktoren, B4 Kennzeichnung „Basiswert-Referenz“; P1 B3a/B3b, B7, B5; P2 B6, B8. Quelle `docs/AUDIT-TRACKRECORD-STRESS-2026-11-24.md` (v2) und Nachtrag vom 25.11.2026; Runde 2 präregistriert in `regime-test` (`d9c382d`). Externe Abnahme 25.11.2026. Freeze unverändert, keine Umsetzung. |
