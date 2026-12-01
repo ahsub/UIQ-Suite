@@ -251,7 +251,7 @@ Die früheren Prüf-Branches `review-suite-79-…`, `review-suite-80-…`, `revi
 
 ### M3. Nicht erledigt / offene Punkte
 
-1. **Merge №80/№81:** nicht freigegeben. Vorher Entscheidung über die betrieblichen Folgen: Sperre „Beste Chancen“ im Live-Betrieb (№80) und Mehrkosten des Digest (№81; Schätzung in `ABNAHME-81` Abschnitt 10: etwa +0,31 USD je Nacht synchron, etwa +0,16 USD im Batch, nur Momentum gemessen, Preise aus den Generator-Konstanten, nicht gegen die aktuelle Preisliste geprüft).
+1. **Merge №80/№81:** nicht freigegeben. Vorher Entscheidung über die betrieblichen Folgen: Sperre „Beste Chancen“ im Live-Betrieb (№80) und Mehrkosten des Digest (№81; Schätzung in `ABNAHME-81` Abschnitt 10: etwa +0,31 USD je Nacht synchron, etwa +0,16 USD im Batch, nur Momentum gemessen; Preise am 01.12.2026 gegen die offizielle Preisliste geprüft, Generator-Konstanten stimmen überein; Übertragbarkeit auf andere Strategien nicht gemessen).
 2. **Gate-Datenbasis (№80 C, №81 P1):** nach Runde 2 lösen — Datenstand am Gate oder Berechnung aus demselben Snapshot. Bis dahin `_gateDataBasisVerified()` = `false`.
 3. **Regimeabhängige Fading-Schwelle** (Aggregator: 70 im Bullen-Zweig, 55 über `bestShort` im Bären-Zweig, NEUTRAL-Zweig 50): Folgepunkt nach Runde 2.
 4. **Verweis „Rev. H20.1“ in №79:** beim nächsten Dokumentationsstand auf die gültige Revision H20.7 anheben (beim Merge bewusst nicht geändert).
