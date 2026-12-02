@@ -21,6 +21,13 @@
  * Skript-Version: v1.31
  *
  * CHANGELOG (neueste zuerst):
+ * v1.32 (02.12.2026, Claude + Axel, SUITE №82 Q1, Prüf-Branch impl-82-eingabe-begriffe):
+ *   Kandidatenzeile und DATA_LEGENDE: Kennzeichen "VCP✓" -> "Preisverengung✓",
+ *   "VCP-Ansatz" -> "Preisverengung-Ansatz"; Legende sagt nur, was calc_vcp()
+ *   erkennt (Volumenrueckgang keine Bedingung, keine VCP-Bestaetigung) und
+ *   erklaert VolKontr/BrkVol. Vendor ko-prompts.js v2.57.0 (@7c5f011). Keine
+ *   Aenderung an Auswahl, Scores, Ledger oder Archivformat.
+ *
  * v1.31 (18.11.2026, Claude + Axel, Kostenstrang A Schritt 2 "Absicherung Batch-Pfad"):
  *      Grundlage: Offline-Batch-Test 18.11.2026 (15/15 ok, 185 s, 0 abgeschnitten, Kosten
  *      0,7364 USD zu Batch-Listenpreisen) und die dabei dokumentierten Luecken. AKTIVIERT
@@ -1182,7 +1189,7 @@ async function fetchIndicatorRegistryVersion() {
 // verglichen — bei Abweichung LAUT warnen statt still zu veralten.
 // Netzwerkfehler beim Vergleich selbst dürfen den Hauptlauf nicht brechen
 // (§4-Grundsatz, wie bei fetchIndicatorRegistryVersion oben).
-const KO_MODULES_VENDOR_DRIFT_COMMIT = '6fabca4';  // Stand 01.12.2026 (ko-prompts.js v2.56.1, SUITE №81 Gate-Kontext und Belegpflicht inkl. Nachtrag Abschnitt 9, Prüf-Branch impl-81-strategie-ausgaben; ko-markov.js unveraendert). Vorher: e82508a (28.09.2026, v2.55.0). Davor: (ko-prompts.js v2.55.0, Public-UI-Bereinigung Batch 1: Makro-KI-Prompt deskriptiv, KO-Positionsgroessen-Kriterium entfernt; ko-markov.js unveraendert). Vorher: 475cf2a (23.09.2026, v2.54.4).
+const KO_MODULES_VENDOR_DRIFT_COMMIT = '7c5f011';  // Stand 02.12.2026 (ko-prompts.js v2.57.0, SUITE №82 Q1/Q2/Q5, Prüf-Branch impl-82-eingabe-begriffe). Vorher: 6fabca4 (01.12.2026, ko-prompts.js v2.56.1, SUITE №81 Gate-Kontext und Belegpflicht inkl. Nachtrag Abschnitt 9, Prüf-Branch impl-81-strategie-ausgaben; ko-markov.js unveraendert). Vorher: e82508a (28.09.2026, v2.55.0). Davor: (ko-prompts.js v2.55.0, Public-UI-Bereinigung Batch 1: Makro-KI-Prompt deskriptiv, KO-Positionsgroessen-Kriterium entfernt; ko-markov.js unveraendert). Vorher: 475cf2a (23.09.2026, v2.54.4).
 const KO_MODULES_VENDOR_FILES = ['ko-prompts.js', 'ko-markov.js'];
 
 async function checkVendorDrift() {
@@ -2075,13 +2082,16 @@ function buildTickerListString(top10) {
     }
 
     if (r.vcpDetected) {
-      line += ` VCP✓(${r.vcpContractions || 0}x,letzte:${r.vcpLastPct}%`;
+      // SUITE №82 Q1 (02.12.2026): Kennzeichen sagt nur, was calc_vcp() erkennt
+      // (Preisverengung + Trend; Volumenrueckgang ist keine Bedingung) — vorher
+      // "VCP✓", von der KI als VCP-Bestaetigung gelesen.
+      line += ` Preisverengung✓(${r.vcpContractions || 0}x,letzte:${r.vcpLastPct}%`;
       if (r.vcpAvgPrevPct != null) line += `,⌀vorherige:${r.vcpAvgPrevPct.toFixed(1)}%`;
       if (r.vcpVolContraction != null) line += `,VolKontr:${r.vcpVolContraction.toFixed(2)}`;
       if (r.vcpBreakoutVol != null) line += `,BrkVol:${r.vcpBreakoutVol.toFixed(2)}x`;
       line += ')';
     } else if (r.vcpContractions != null) {
-      line += ` VCP-Ansatz(${r.vcpContractions}x, kein vollst. VCP)`;
+      line += ` Preisverengung-Ansatz(${r.vcpContractions}x, Verengung nicht erfuellt)`;
     }
     if (r.tightnessPct != null) line += ` Tightness:${r.tightnessPct.toFixed(1)}%`;
 
@@ -2263,12 +2273,12 @@ const DATA_LEGENDE = 'FELDERKLÄRUNG (NUR diese Felder sind verfügbar — nicht
   + '  FiboSrv:SETUP(NAME@$P) Score:X Strike:$Y = server-seitiges Fibonacci-Setup (z.B. CSP_ZONE), naechstes relevantes Level mit Name+Preis, Score 0-100, optionaler Strike-Vorschlag (nur bei manchen Titeln)\n'
   + '  PEfwd:XX / ROE:XX% / AnalystUpside:+XX% / OEY:XX% = zusaetzliche Value-Kennzahlen (Forward-KGV, Eigenkapitalrendite, Analysten-Kursziel-Abstand, Owner-Earnings-Rendite) — nur bei manchen Value-/Dividend-Kandidaten vorhanden\n'
   + '  DivY:XX% / Payout:XX% / D/E:X = Dividendenrendite, Ausschuettungsquote, Verschuldungsgrad — nur bei manchen Dividend-Kandidaten vorhanden\n'
-  + '  VCP✓(Nx,letzte:X%,⌀vorherige:Y%,VolKontr:Z,BrkVol:W) = Volatility-Contraction-Pattern bestaetigt: N Kontraktionen, letzte Kontraktion X% Kursspanne (Y%=Durchschnitt der vorherigen Kontraktionen, zum Vergleich ob die Kontraktion enger wird), VolKontr=Volumen-Kontraktionsfaktor, BrkVol=Volumen-Multiplikator am (potenziellen) Ausbruchstag\n'
-  + '  VCP-Ansatz(Nx, kein vollst. VCP) = Kontraktionsmuster erkannt, aber Tightening-Kriterium NICHT erfuellt — NIEMALS als bestaetigtes VCP werten\n'
+  + '  Preisverengung✓(Nx,letzte:X%,⌀vorherige:Y%,VolKontr:Z,BrkVol:W) = von UIQ erkannte Preisverengung (N Kontraktionen, letzte Kontraktion X% Kursspanne enger als der Durchschnitt Y% der vorherigen, Trend erfuellt). Volumenrueckgang ist KEINE Bedingung dieser Erkennung — das Kennzeichen ist KEINE Bestaetigung eines klassischen VCP. VolKontr = Volumen der letzten Kontraktion relativ zum 20-Tage-Schnitt (ab 1,0 kein Rueckgang; erst unter 0,6 stark zurueckgegangen), BrkVol = Volumenverhaeltnis des letzten Handelstags zum 20-Tage-Schnitt (kein Ausbruchsereignis)\n'
+  + '  Preisverengung-Ansatz(Nx, Verengung nicht erfuellt) = Kontraktionen erkannt, letzte Kontraktion aber NICHT enger als die vorherigen — NIEMALS als Preisverengung oder VCP werten\n'
   + '  Tightness:X%   = Kurs-Tightness-Kennzahl (je niedriger, desto enger die juengste Konsolidierung)\n'
   + '  IVP:XX%ile(YT) IV:Z% HV(20:A/50:B/100:C) = echtes IV-Perzentil (Y=Tage Historie), aktuelle IV, dahinterliegende historische Volatilitaeten ueber 20/50/100 Tage (Referenz zur Einordnung, ob Vola kurzfristig oder strukturell erhoeht/erniedrigt ist)\n'
   + '  SMA150:$XX(Y%) = 150-Tage-Linie (Minervini Stage-2-Kriterium), Y%=Abstand Kurs zur Linie\n'
-  + '  [Strat:...]    = Strategie-Fit-Scores (>30) fuer: SEPA=Minervini, Swing=Swing-Pullback, MR=Mean-Reversion, Short⬇=Breakdown, Fade=Fading-Short, Breakout=Breakout, VCP=VCP-Setup-Score (numerischer Fit, ergaenzt die VCP✓-Detailmetriken oben), KO=KO-Zertifikat-Long, Div=Dividend-Growth, Value=Value\n'
+  + '  [Strat:...]    = Strategie-Fit-Scores (>30) fuer: SEPA=Minervini, Swing=Swing-Pullback, MR=Mean-Reversion, Short⬇=Breakdown, Fade=Fading-Short, Breakout=Breakout, VCP=VCP-Setup-Score (numerischer Fit, ergaenzt die Preisverengung✓-Detailmetriken oben), KO=KO-Zertifikat-Long, Div=Dividend-Growth, Value=Value\n'
   + 'NICHT VERFÜGBAR (niemals erfinden): EPS, Umsatz (ausser Value-/Dividend-Kandidaten mit expliziten Feldern oben)\n\n';
 
 // Sektor-Rotationswarnung — 1:1-Logik aus openKiBriefing() übernommen
