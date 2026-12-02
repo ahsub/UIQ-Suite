@@ -1192,7 +1192,7 @@ async function fetchIndicatorRegistryVersion() {
 // verglichen — bei Abweichung LAUT warnen statt still zu veralten.
 // Netzwerkfehler beim Vergleich selbst dürfen den Hauptlauf nicht brechen
 // (§4-Grundsatz, wie bei fetchIndicatorRegistryVersion oben).
-const KO_MODULES_VENDOR_DRIFT_COMMIT = '7c5f011';  // Stand 02.12.2026 (ko-prompts.js v2.57.0, SUITE №82 Q1/Q2/Q5, Prüf-Branch impl-82-eingabe-begriffe). Vorher: 6fabca4 (01.12.2026, ko-prompts.js v2.56.1, SUITE №81 Gate-Kontext und Belegpflicht inkl. Nachtrag Abschnitt 9, Prüf-Branch impl-81-strategie-ausgaben; ko-markov.js unveraendert). Vorher: e82508a (28.09.2026, v2.55.0). Davor: (ko-prompts.js v2.55.0, Public-UI-Bereinigung Batch 1: Makro-KI-Prompt deskriptiv, KO-Positionsgroessen-Kriterium entfernt; ko-markov.js unveraendert). Vorher: 475cf2a (23.09.2026, v2.54.4).
+const KO_MODULES_VENDOR_DRIFT_COMMIT = '2eb8db5';  // Stand 02.12.2026 (ko-prompts.js v2.57.1, SUITE №82 Q1/Q2/Q4-Grundsatz/Q5; zuvor 7c5f011 = v2.57.0, Prüf-Branch impl-82-eingabe-begriffe). Vorher: 6fabca4 (01.12.2026, ko-prompts.js v2.56.1, SUITE №81 Gate-Kontext und Belegpflicht inkl. Nachtrag Abschnitt 9, Prüf-Branch impl-81-strategie-ausgaben; ko-markov.js unveraendert). Vorher: e82508a (28.09.2026, v2.55.0). Davor: (ko-prompts.js v2.55.0, Public-UI-Bereinigung Batch 1: Makro-KI-Prompt deskriptiv, KO-Positionsgroessen-Kriterium entfernt; ko-markov.js unveraendert). Vorher: 475cf2a (23.09.2026, v2.54.4).
 const KO_MODULES_VENDOR_FILES = ['ko-prompts.js', 'ko-markov.js'];
 
 async function checkVendorDrift() {
@@ -1959,11 +1959,15 @@ function selectOptionsCandidates(strategy, masterData, earningsLookup) {
 // ── SUITE №82 Q3 (v1.32): Boersenwaehrung der Kurswerte in der Kandidatenzeile ──
 // Vorher war "$" fest fuer alle Maerkte gesetzt. Beleg (02.12.2026): Die Yahoo-
 // Chart-API (Kursquelle des Aggregators ueber yfinance) meldet je Listing die
-// Waehrung; fuer alle Nicht-US-Listings des Universums und eine Stichprobe von
-// US-Listings (inkl. OTC) stimmten die UIQ-Kurse mit den Yahoo-Kursen in dieser
-// Waehrung ueberein: .DE/.PA/.MI/.MC/.BR = EUR, .AX = AUD, .ST = SEK,
+// Waehrung; fuer ALLE Listings des Universums (Snapshot 02.12.2026: 718 ohne
+// Suffix, 33 mit Suffix, 13 Krypto) stimmten die UIQ-Kurse mit den Yahoo-Kursen
+// in dieser Waehrung ueberein (Abweichung < 5 %): .DE/.PA/.MI/.MC/.BR = EUR, .AX = AUD, .ST = SEK,
 // .L = GBp (britische PENCE), ohne Suffix und Krypto (-USD) = USD.
 // Nur belegte Suffixe; ein unbekanntes Suffix erhaelt KEINE Waehrungsangabe.
+// Strike-Werte (EMA200-1.5×ATR, Fibonacci-Strike f_strike) sind aus der Kursreihe
+// berechnete Niveaus, keine Optionsketten-Strikes, und tragen deshalb die Waehrung
+// der Kursreihe. Neue Titel ohne Suffix sind durch diesen Beleg nicht abgedeckt
+// (Waehrungsfeld aus dem Aggregator: Folgepunkt nach Runde 2, s. SUITE №83).
 // homeMarket wird bewusst NICHT verwendet (s. SUITE №83). Identisch zu
 // index.html (CCY_BY_SUFFIX / _px()).
 const CCY_BY_SUFFIX = { DE: 'EUR', PA: 'EUR', MI: 'EUR', MC: 'EUR', BR: 'EUR', AX: 'AUD', ST: 'SEK', L: 'GBp' };
