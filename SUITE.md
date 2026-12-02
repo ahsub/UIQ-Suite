@@ -1,7 +1,7 @@
 # Investment-Suite — Dachdokument
 
 
-**Version:** 4.49
+**Version:** 4.50
 **Stand:** 01.12.2026
 **Ablage:** `ahsub/UIQ-Suite/SUITE.md` (Single Source; Kopie in ko-aggregator/docs ist Verweis-Stub)
 **Geltung:** Verbindlich für alle Suite-Module. Bei Widerspruch zwischen diesem Dokument und einer Modul-STRATEGIE gilt: Grundgesetze und Konsistenz-Standards aus SUITE.md schlagen Modul-Regeln; fachliche Modul-Spezifika bleiben Sache der Module.
@@ -2778,10 +2778,52 @@ Eine gemeinsame Einstiegsseite als Klammer nach außen: die vier/fünf Module mi
 
     *Verwandt mit: №72 (Score-Sättigung, Scoring-Audit), №80 (Kandidatenauswahl, A3/A8 Gate-Übergabe), Guardrail-Familie `KoPrompts.get()`, geplantes öffentliches Literaturverzeichnis.*
 
+82. **Strategie-Ausgaben: Eingabeformat, Begriffsdefinitionen und Prüfmuster (neu 02.12.2026)**
+
+    **Status:** PRÜFAUFTRAG · nur Dokumentation · **keine Implementierung** · eigener Branch, eigener Diff, eigene Abnahme · Änderungen an `generate_public_recommendations.js` (UIQ-Suite), `index.html` (axel-scanner), `ko-prompts.js` (ko-modules) und am Testskript `tests/strategy-output-81.test.js` nur als separater Implementierungsauftrag nach Review dieses Eintrags und ausdrücklicher Freigabe durch Axel; Merge/Deployment erst danach
+    **Abgrenzung:** №80 regelt die Kandidatenauswahl, №81 die Beleggrenzen der KI-Aussagen. №82 behebt Fehlerquellen in den **Eingabedaten an die KI** (Kennzeichnungen, Legende, Formatierung), fehlende **Begriffsdefinitionen** im Equity-Prompt und eine **Prüflücke** im Klassifikator von №81. Keine Änderung an Scoring, Schwellen, Gates, Auswahl, Aggregator-Logik oder Track Record.
+    **Anlass:** Öffentliche Momentum-Ausgabe vom 02.12.2026, erster Digest mit `ko-prompts.js` 2.56.1 (Lauf 02.12., 04:15 UTC). Die Ausgabe ist gegenüber dem 01.12. deutlich differenzierter (Top-Kohorte in Abschnitt 3/7/9, Score-Ebenen getrennt, Ausbruch/Pivot als nicht berechnet gekennzeichnet, Volumen getrennt beurteilt), zeigt aber die unten beschriebenen Fehlerklassen. Der Prüfbeleg liegt intern vor (Ausgabe mit Einzeltiteln, nicht in diesem Repository).
+
+    **Befunde (belegt):**
+    1. **„VCP✓“ wird als Bestätigung gelesen, obwohl der Volumenrückgang keine Bedingung ist.** Die Ausgabe nennt bei einem Titel ein „VCP✓ mit 5 Kontraktionen bestätigt“, obwohl der ausgewiesene Volumen-Kontraktionsfaktor über 1,0 liegt (kein Volumenrückgang). Ursache liegt in der Eingabe: `buildTickerListString()` schreibt `VCP✓(…)` (`generate_public_recommendations.js` Z. 2078; Live-Pfad `index.html` Z. 19699), und die mitgelieferte Datenlegende definiert `VCP✓ = Volatility-Contraction-Pattern bestaetigt` (Generator Z. 2266, `index.html` Z. 19776). `calc_vcp()` prüft aber nur Preisverengung und Trend (s. №81 Befund 2). Legende und Guardrail j1 widersprechen sich damit; das Modell folgt der Legende.
+    2. **IVP als realisierte Volatilität bezeichnet.** Die Ausgabe beschreibt zweimal ein hohes IVP als „im historischen Vergleich erhöhte bzw. sehr hohe realisierte Volatilität“. IVP ist das Perzentil der impliziten Volatilität; die Legende nennt es korrekt „echtes IV-Perzentil“ und führt IV und HV getrennt auf (Generator Z. 2269). Das ausdrückliche Verbot, IVP als realisierte oder historische Volatilität zu bezeichnen, steht in `ko-prompts.js` aber nur für Optionsstrategien (`istOptions`, „BEGRIFFS-KLARSTELLUNG PFLICHT“, Z. 4415 ff.); der Equity-Prompt enthält es nicht.
+    3. **Dollarzeichen für alle Märkte.** `buildTickerListString()` setzt `Kurs:$`, `EMA200-Kurs:$`, `EMA50:$` und `SMA150:$` fest ein (Generator Z. 1952, 1979, 2022, 2026, 2140; Live-Pfad `index.html` Z. 19564, 19587, 26070; Legende Z. 2270 bzw. 19759/19770). Bei einem Titel mit Heimatmarkt DE wurden Kurs und EMA200 deshalb mit „$“ ausgegeben. In welcher Währung die Kurse nicht US-gelisteter Titel tatsächlich vorliegen, ist im Implementierungsauftrag zu belegen.
+    4. **Prüflücke im Klassifikator (№81).** Für diese eine Ausgabe ergab der Klassifikator (Stand `113429d`) REVIEW_REQUIRED ohne erkannten Verstoß (2 NEGATED, 1 UNCLEAR wegen „ohne“, manuell korrekt verneint). Die Behauptung aus Befund 1 blieb unentdeckt, weil das Muster nur die Wortfolge „bestätigtes VCP“ sucht, nicht „VCP✓ … bestätigt“ oder „VCP … bestätigt“. Das belegt eine konkrete Prüflücke, aber noch keine Häufigkeit über weitere Ausgaben.
+    5. **Kleinere Formulierungsmängel:** (a) Abschnitt 6 enthält weiterhin den inhaltsleeren Satz, ein größerer Abstand zum 52-Wochen-Hoch beschreibe „eine geringere Nähe zum Hoch“ (s. №81 Befund 4); (b) Branchen- bzw. Produktzuordnungen stammen aus Modellwissen, nicht aus den UIQ-Daten, und sind nicht als solche gekennzeichnet; (c) die Ausgabe schreibt dem Modell eine Regel zu („wertet … als notwendige, aber nicht hinreichende Bedingung“), die in UIQ nicht existiert.
+
+    **Arbeitspakete:**
+
+    | Nr. | Prüfgegenstand | Abnahmekriterium |
+    |---|---|---|
+    | Q1 | VCP-Kennzeichnung | Kennzeichnung und Legende sagen nur, was `calc_vcp()` prüft (z. B. `Preisverengung✓` statt `VCP✓`, Legende „Preisverengung erkannt, Volumen nicht Bedingung“). Eine VCP-Bestätigung wird nur behauptet, wenn die festgelegten Kriterien einschließlich Volumenrückgang erfüllt sind; bis dahin keine solche Kennzeichnung. Generator und Live-Pfad identisch |
+    | Q2 | Volatilitätsbegriffe | Equity- und Options-Prompt definieren IVP (Perzentil der impliziten Volatilität), IV und HV getrennt; das Verbot, IVP als realisierte oder historische Volatilität zu bezeichnen, gilt für alle Strategien, nicht nur `istOptions` |
+    | Q3 | Währung | Kurs- und Linienwerte werden mit der tatsächlichen Börsenwährung des Titels ausgegeben (Quelle der Währung im Implementierungsauftrag belegen); Legende angepasst; Generator und Live-Pfad identisch |
+    | Q4 | Prüfmuster | Der Klassifikator erfasst zusätzlich Konstruktionen wie `VCP✓ … bestätigt`, `VCP … bestätigt` und gleichwertige Bestätigungsbehauptungen; Treffer werden wie bisher NEGATED/UNCLEAR/AFFIRMED klassifiziert. Zusätzlich semantische Prüfregel: Wird eine Bestätigung behauptet, obwohl ein dafür notwendiges Kriterium in den Eingabedaten nicht erfüllt ist (z. B. Volumen-Kontraktionsfaktor ≥ 1,0), gilt der Treffer als AFFIRMED. Positive und negative Selbsttests je neuer Regel; die bestehenden Regeln N1a–N3 bleiben unverändert |
+    | Q5 | Formulierungsmängel | (a) inhaltsleeren Hoch-Abstandssatz in der Vorlage für Abschnitt 6 entfernen oder sinnvoll fassen; (b) nicht aus UIQ-Daten belegte Branchen-/Produktzuordnungen weglassen oder als Modellwissen kennzeichnen; (c) keine Zuschreibung von Regeln an UIQ, die im Modell nicht existieren |
+
+    **Schutzregeln (wie №81):** keine Scheingenauigkeit; keine Änderung von Kennzahlen, nur ihrer Bezeichnung; keine stillschweigende Erweiterung über Q1–Q5 hinaus.
+
+    **Abnahme (vor Merge):**
+    - Prüfung der Diffs gegen Q1–Q5; Nachweis, dass Kandidatenauswahl, Scores und Gate-Zuordnung unverändert bleiben (identische Kandidatenmenge vorher/nachher).
+    - Selbsttest des Klassifikators mit den neuen Regeln (Q4) vor jedem KI-Lauf festgelegt und vom Reviewer bestätigt.
+    - KI-Vorher-/Nachher-Test nach dem Verfahren von №81 (je Stand mindestens 5 vollständige Läufe, Archivierung aller Läufe, PASS nur bei 0 AFFIRMED und 0 UNCLEAR im neuen Stand). Der Testfall muss mindestens einen Titel mit Preisverengung ohne Volumenrückgang, einen Titel mit IVP und einen nicht US-gelisteten Titel enthalten; Snapshot und Strategie werden im Implementierungsauftrag festgelegt.
+
+    **Nicht Teil dieses Auftrags (Runde 2 läuft):** Scoring, Schwellen, Gates, Auswahl; `calc_vcp()` und jede Änderung der VCP-Erkennung (ob Volumenrückgang künftig Bedingung wird, ist eine Scoring-Frage nach Runde 2, s. №81); Aggregator-Logik; Track Record; EIC-Prompt.
+
+    | Schritt | Berechtigung |
+    |---|---|
+    | №82 als Dokumentation auf Prüf-Branch | erteilt (02.12.2026) |
+    | №82 unabhängig reviewen | danach |
+    | Implementierung Q1–Q5 | separater Auftrag, gezielter Schreibzugriff |
+    | Merge bzw. Deployment | erst nach Review, KI-Test und ausdrücklicher Freigabe |
+
+    *Verwandt mit: №81 (Guardrail j, Klassifikator, Abnahmeverfahren), №80, Datenlegende des Public Digest und des Live-Pfads.*
+
 ## Fortschreibungshistorie
 
 | Version | Datum | Änderung |
 |---|---|---|
+| 4.50 | 02.12.2026 | №82 Strategie-Ausgaben: Eingabeformat, Begriffsdefinitionen und Prüfmuster – Prüfauftrag (nur Doku, keine Implementierung): Befunde aus der öffentlichen Momentum-Ausgabe vom 02.12. (erster Digest mit ko-prompts.js 2.56.1): „VCP✓“ in Eingabe und Legende als Bestätigung definiert, IVP als realisierte Volatilität bezeichnet (Verbot nur für Optionsstrategien), „$“ fest für alle Märkte, Prüflücke des №81-Klassifikators („VCP✓ … bestätigt“), kleinere Formulierungsmängel; Arbeitspakete Q1–Q5, Abnahme nach dem Verfahren von №81; Scoring/Gates/calc_vcp()/Aggregator/Track Record ausgenommen. |
 | 4.49 | 01.12.2026 | (Präzisierung nach Review 01.12.: P1 drei Ebenen und gleiche Datenbasis für Gate und Kandidaten, P2 Beleggrenze Preisverengung/Volumen/klassisches VCP, Reproduzierbarkeit des Vorher-/Nachher-Tests) №81 Strategie-Ausgaben: Gate-Kontext und Belegpflicht – Prüfauftrag (nur Doku, keine Implementierung): Befunde aus der öffentlichen Momentum-Ausgabe vom 01.12. (fehlender Strategie-Gate-Kontext, VCP ohne Volumenbeleg, „Ausbruchsvolumen“ ohne Pivot, Vermischung 52W/EMA50, Kennzahlen ohne öffentliche Quelle, Gleichstand und Score-Ebenen); Arbeitspakete P1–P6, Schutzregeln, Vorher-/Nachher-Test auf Snapshot 01.12.; Scoring/Gates/Aggregator/Track Record ausgenommen (Runde 2). Gestapelt auf №80 (Merge-Reihenfolge №79 → №80 → №81). |
 | 4.48 | 01.12.2026 | (Präzisierung nach Review 01.12.: A3 Grün = Auswahlberechtigung, A4 gleiche Skala für Schwelle und Strategie-Score mit Ist-Stand der Schwellen, A7 fehlende Strategie-ID und Score 0 ≠ fehlender Score, neu A9 deterministische Auswahl vor dem KI-Aufruf mit Abnahmetest) №80 Alpha Desk „Beste Chancen“ – Prüfauftrag Kandidatenauswahl (nur Doku, keine Implementierung): belegte Ursache in `runBestOpportunityKI()` (v516: Sortierung nach Composite- statt Strategie-Score, Sättigung bei 100, keine Gate-Prüfung, alte Prompt-Familie ohne IVP, stiller Momentum-Fallback); Anforderungen A1–A9 (getrennte Darstellung je grüner Strategie, deterministische Auswahl vor dem KI-Aufruf, `NO_QUALIFIED_OPPORTUNITY`, unterscheidbare Fehlerzustände), Abnahmetests; Scoring/Gates/Aggregator/Track Record ausgenommen (Runde 2). Gestapelt auf №79 (Merge-Reihenfolge №79 vor №80). |
 | 4.47 | 01.12.2026 | №79 UIQ Options Decision Engine – Evidenzprüfung als PARKED-Backlog (nur Doku, keine Implementierung): Aktivierung erst nach abgeschlossener und ausgewerteter Runde 2; Evidenzgrundlage geparkter Präregistrierungsentwurf H20 (`regime-test`, Cboe PUT/BXM gegen SPX-TR und Cash, `classify_regime_v2()` unverändert); „positives Ergebnis“ nur nach H20 Abschnitt 3.3 (risikoadjustiert, wirtschaftliche Mindestgröße, Kostenabschlag) – Regimeabhängigkeit allein genügt nicht; spätere Umsetzung nur Options-Modul/EIC; №78 bleibt für den Ludwig-Backlog reserviert. |
