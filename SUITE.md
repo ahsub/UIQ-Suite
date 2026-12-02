@@ -1,7 +1,7 @@
 # Investment-Suite — Dachdokument
 
 
-**Version:** 4.50
+**Version:** 4.51
 **Stand:** 02.12.2026
 **Ablage:** `ahsub/UIQ-Suite/SUITE.md` (Single Source; Kopie in ko-aggregator/docs ist Verweis-Stub)
 **Geltung:** Verbindlich für alle Suite-Module. Bei Widerspruch zwischen diesem Dokument und einer Modul-STRATEGIE gilt: Grundgesetze und Konsistenz-Standards aus SUITE.md schlagen Modul-Regeln; fachliche Modul-Spezifika bleiben Sache der Module.
@@ -2819,10 +2819,31 @@ Eine gemeinsame Einstiegsseite als Klammer nach außen: die vier/fünf Module mi
 
     *Verwandt mit: №81 (Guardrail j, Klassifikator, Abnahmeverfahren), №80, Datenlegende des Public Digest und des Live-Pfads.*
 
+83. **Aggregator-Datenfeld `homeMarket`: unvollständige Börsenzuordnung (neu 02.12.2026, Umsetzung nach Runde 2)**
+
+    **Status:** DOKUMENTIERT · **Umsetzung frühestens nach Abschluss und Auswertung von Runde 2** (Aggregator-Änderung) · eigener Prüf-Branch, eigener Review
+    **Anlass:** Bei der Prüfung von №82 Q3 (Währung) am 02.12.2026 fiel auf, dass `homeMarket` nicht durchgängig die tatsächliche Handelsbörse wiedergibt.
+    **Befund (belegt, Snapshot `uiq-archive` `data/snapshots/2026-12-01_04.json.gz`, Abschnitt `tickers`, 764 Titel):**
+    - `homeMarket` wird in `ko-aggregator/market_aggregator.py` von `_derive_home_market()` allein aus dem Ticker-Suffix abgeleitet. Die Tabelle `_NON_US_EXCHANGE_SUFFIXES` kennt `.DE`, `.PA`, `.AS`, `.MI`, `.SW`, `.L`, `.CO`, `.ST`, `.AX`; jeder andere Ticker erhält den Standardwert `US`.
+    - Im Universum stehen Titel mit den Suffixen `.MC` (Madrid, 1 Titel) und `.BR` (Brüssel, 1 Titel). Sie sind deshalb fälschlich als `US` geführt.
+    - 13 Krypto-Kurse (Suffix `-USD`) sind ebenfalls als `US` geführt, obwohl sie nicht an US-Börsenzeiten gebunden sind.
+    - Zuordnung aller übrigen Suffixe im Snapshot stimmig (`.DE` 18, `.L` 7, `.PA` 2, `.MI` 2, `.ST` 1, `.AX` 1).
+    **Verbraucher von `homeMarket` (zu prüfen):** Gap-/Overnight-Risiko-Hinweise (KO-5-Guardrail) in den KI-Prompts, Feld `Markt:` in der Kandidatenzeile des Public Digest (`generate_public_recommendations.js`) und des Live-Pfads (`index.html`, ko-kv-state.js), Trennung US/Nicht-US in `market_aggregator.py` (u. a. Breadth-Auswertung, Z. ~1803).
+    **Folgen:** Für die betroffenen Titel nennen KI-Ausgaben ein falsches Handelsumfeld (z. B. kein Gap-Risiko europäischer Handelszeiten) und ggf. eine falsche Marktzuordnung in Auswertungen, die nach `homeMarket` trennen.
+    **Anforderungen (nach Runde 2):**
+    1. Suffix-Tabelle vervollständigen (mindestens `.MC`, `.BR`; Abgleich mit allen im Universum vorkommenden Suffixen) und für Krypto (`-USD`) einen eigenen Wert statt `US` festlegen.
+    2. Unbekannte Suffixe nicht stillschweigend als `US` werten, sondern als eigener Wert (z. B. `UNKNOWN`) mit Warnung im Lauf-Log.
+    3. Alle Verbraucher auf den geänderten Wertebereich prüfen (Prompts, Digest, Live-Pfad, Aggregator-Auswertungen); Wirkung auf bereits gespeicherte Daten dokumentieren, ohne historische Opportunity-Daten nachträglich zu verändern.
+    4. Abgrenzung zu №82 Q3: `homeMarket` ist keine Währungsquelle; №82 Q3 verwendet es ausdrücklich nicht.
+    **Nicht Teil dieses Eintrags:** Änderungen während Runde 2; Track Record; Scoring und Gates.
+
+    *Verwandt mit: №82 (Q3 Währung), KO-5-Guardrail (Gap-/Overnight-Risiko).*
+
 ## Fortschreibungshistorie
 
 | Version | Datum | Änderung |
 |---|---|---|
+| 4.51 | 02.12.2026 | №83 Aggregator-Datenfeld `homeMarket`: unvollständige Börsenzuordnung (`.MC`, `.BR` und Krypto als `US`) – dokumentiert, Umsetzung nach Runde 2; Verbraucher und Anforderungen festgehalten; Abgrenzung zu №82 Q3. |
 | 4.50 | 02.12.2026 | №82 Strategie-Ausgaben: Eingabeformat, Begriffsdefinitionen und Prüfmuster – Prüfauftrag (nur Doku, keine Implementierung): Befunde aus der öffentlichen Momentum-Ausgabe vom 02.12. (erster Digest mit ko-prompts.js 2.56.1): „VCP✓“ in Eingabe und Legende als Bestätigung definiert, IVP als realisierte Volatilität bezeichnet (Verbot nur für Optionsstrategien), „$“ fest für alle Märkte, Prüflücke des №81-Klassifikators („VCP✓ … bestätigt“), kleinere Formulierungsmängel; Arbeitspakete Q1–Q5, Abnahme nach dem Verfahren von №81; Scoring/Gates/calc_vcp()/Aggregator/Track Record ausgenommen. |
 | 4.49 | 01.12.2026 | (Präzisierung nach Review 01.12.: P1 drei Ebenen und gleiche Datenbasis für Gate und Kandidaten, P2 Beleggrenze Preisverengung/Volumen/klassisches VCP, Reproduzierbarkeit des Vorher-/Nachher-Tests) №81 Strategie-Ausgaben: Gate-Kontext und Belegpflicht – Prüfauftrag (nur Doku, keine Implementierung): Befunde aus der öffentlichen Momentum-Ausgabe vom 01.12. (fehlender Strategie-Gate-Kontext, VCP ohne Volumenbeleg, „Ausbruchsvolumen“ ohne Pivot, Vermischung 52W/EMA50, Kennzahlen ohne öffentliche Quelle, Gleichstand und Score-Ebenen); Arbeitspakete P1–P6, Schutzregeln, Vorher-/Nachher-Test auf Snapshot 01.12.; Scoring/Gates/Aggregator/Track Record ausgenommen (Runde 2). Gestapelt auf №80 (Merge-Reihenfolge №79 → №80 → №81). |
 | 4.48 | 01.12.2026 | (Präzisierung nach Review 01.12.: A3 Grün = Auswahlberechtigung, A4 gleiche Skala für Schwelle und Strategie-Score mit Ist-Stand der Schwellen, A7 fehlende Strategie-ID und Score 0 ≠ fehlender Score, neu A9 deterministische Auswahl vor dem KI-Aufruf mit Abnahmetest) №80 Alpha Desk „Beste Chancen“ – Prüfauftrag Kandidatenauswahl (nur Doku, keine Implementierung): belegte Ursache in `runBestOpportunityKI()` (v516: Sortierung nach Composite- statt Strategie-Score, Sättigung bei 100, keine Gate-Prüfung, alte Prompt-Familie ohne IVP, stiller Momentum-Fallback); Anforderungen A1–A9 (getrennte Darstellung je grüner Strategie, deterministische Auswahl vor dem KI-Aufruf, `NO_QUALIFIED_OPPORTUNITY`, unterscheidbare Fehlerzustände), Abnahmetests; Scoring/Gates/Aggregator/Track Record ausgenommen (Runde 2). Gestapelt auf №79 (Merge-Reihenfolge №79 vor №80). |
