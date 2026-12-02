@@ -21,7 +21,10 @@
  * Skript-Version: v1.31
  *
  * CHANGELOG (neueste zuerst):
- * v1.32 (02.12.2026, Claude + Axel, SUITE №82 Q1, Prüf-Branch impl-82-eingabe-begriffe):
+ * v1.32 (02.12.2026, Claude + Axel, SUITE №82 Q1 und Q3, Prüf-Branch impl-82-eingabe-begriffe):
+ *   Q3: Kurswerte der Kandidatenzeilen (Kurs, EMA, SMA, ATR, 52W, Strike, FiboSrv)
+ *   in Boersenwaehrung ueber px()/CCY_BY_SUFFIX statt festem "$"; Legende erklaert
+ *   USD/EUR/SEK/AUD und GBp (Pence). Beleg und Regeln s. Kommentar an px().
  *   Kandidatenzeile und DATA_LEGENDE: Kennzeichen "VCP✓" -> "Preisverengung✓",
  *   "VCP-Ansatz" -> "Preisverengung-Ansatz"; Legende sagt nur, was calc_vcp()
  *   erkennt (Volumenrueckgang keine Bedingung, keine VCP-Bestaetigung) und
@@ -1953,10 +1956,28 @@ function selectOptionsCandidates(strategy, masterData, earningsLookup) {
 // portiert: buildParameterPool()/formatPoolForPrompt() (toter Code, s.
 // heutiger Fund — poolData wird im Original nie tatsächlich in den Prompt
 // übernommen).
+// ── SUITE №82 Q3 (v1.32): Boersenwaehrung der Kurswerte in der Kandidatenzeile ──
+// Vorher war "$" fest fuer alle Maerkte gesetzt. Beleg (02.12.2026): Die Yahoo-
+// Chart-API (Kursquelle des Aggregators ueber yfinance) meldet je Listing die
+// Waehrung; fuer alle Nicht-US-Listings des Universums und eine Stichprobe von
+// US-Listings (inkl. OTC) stimmten die UIQ-Kurse mit den Yahoo-Kursen in dieser
+// Waehrung ueberein: .DE/.PA/.MI/.MC/.BR = EUR, .AX = AUD, .ST = SEK,
+// .L = GBp (britische PENCE), ohne Suffix und Krypto (-USD) = USD.
+// Nur belegte Suffixe; ein unbekanntes Suffix erhaelt KEINE Waehrungsangabe.
+// homeMarket wird bewusst NICHT verwendet (s. SUITE №83). Identisch zu
+// index.html (CCY_BY_SUFFIX / _px()).
+const CCY_BY_SUFFIX = { DE: 'EUR', PA: 'EUR', MI: 'EUR', MC: 'EUR', BR: 'EUR', AX: 'AUD', ST: 'SEK', L: 'GBp' };
+function px(sym, v) {
+  const s = String(sym || '');
+  if (/-USD$/.test(s) || !/\.[A-Z]{1,3}$/.test(s)) return '$' + v;
+  const c = CCY_BY_SUFFIX[s.slice(s.lastIndexOf('.') + 1)];
+  return c ? `${v} ${c}` : String(v);
+}
+
 function buildTickerListString(top10) {
   return top10.map((r, i) => {
     let line = `${i + 1}. ${r.sym}`
-      + ` Kurs:$${r.price ? r.price.toFixed(2) : '?'}`
+      + ` Kurs:${px(r.sym, r.price ? r.price.toFixed(2) : '?')}`
       + ` S:${r.score}`
       + ` ${r.bullCount}/3`
       + ` Markt:${r.homeMarket}`;
@@ -1983,7 +2004,7 @@ function buildTickerListString(top10) {
     if (r.ma200 && r.price) {
       const d200 = +(((r.price - r.ma200) / r.ma200) * 100).toFixed(1);
       const flag = d200 < -15 ? '🔴' : d200 < -5 ? '🟡' : d200 <= 5 ? '🟢' : d200 < 20 ? '🟡' : '🔴';
-      line += ` EMA200-Kurs:$${r.ma200.toFixed(0)}(${d200 >= 0 ? '+' : ''}${d200}%${flag})`;
+      line += ` EMA200-Kurs:${px(r.sym, r.ma200.toFixed(0))}(${d200 >= 0 ? '+' : ''}${d200}%${flag})`;
     }
 
     // RS-Rating (server-seitig, IBD-Stil) hat Vorrang vor rs (Live-Scan-Rohwert)
@@ -1993,9 +2014,9 @@ function buildTickerListString(top10) {
 
     if (r.atr && r.price) {
       const strikeCSP = r.ma200 ? (r.ma200 - 1.5 * r.atr).toFixed(2) : null;
-      line += ` ATR:$${r.atr.toFixed(2)}`;
+      line += ` ATR:${px(r.sym, r.atr.toFixed(2))}`;
       if (strikeCSP && parseFloat(strikeCSP) < r.price) {
-        line += ` Strike(EMA200-1.5×ATR):$${strikeCSP}`;
+        line += ` Strike(EMA200-1.5×ATR):${px(r.sym, strikeCSP)}`;
       } else if (strikeCSP) {
         line += ` Strike(EMA200-1.5×ATR):n/a (Formel liefert Wert über Kurs — Titel zu weit unter EMA200 fuer sinnvollen CSP-Strike)`;
       }
@@ -2019,18 +2040,18 @@ function buildTickerListString(top10) {
     if (r.divYield != null) line += ` DivY:${r.divYield}%`;
     if (r.payoutRatio != null) line += ` Payout:${r.payoutRatio}%`;
     if (r.debtToEquity != null) line += ` D/E:${r.debtToEquity}`;
-    if (r.high52w && r.low52w) line += ` [52W:$${r.low52w.toFixed(0)}-$${r.high52w.toFixed(0)}]`;
+    if (r.high52w && r.low52w) line += ` [52W:${px(r.sym, r.low52w.toFixed(0))}-${px(r.sym, r.high52w.toFixed(0))}]`;
 
     if (r.rsi != null) line += ` RSI:${r.rsi.toFixed(1)}`;
     if (r.histVal != null) line += ` MACD:${r.histVal > 0 ? '+' : ''}${r.histVal.toFixed(3)}`;
     if (r.bbPos != null) line += ` BB:${Math.round(r.bbPos * 100)}%`;
     if (r.ma50 && r.price) {
       const d50 = ((r.price - r.ma50) / r.ma50 * 100).toFixed(1);
-      line += ` EMA50:$${r.ma50.toFixed(0)}(${d50}%)`;
+      line += ` EMA50:${px(r.sym, r.ma50.toFixed(0))}(${d50}%)`;
     }
     if (r.sma150 && r.price) {
       const d150 = ((r.price - r.sma150) / r.sma150 * 100).toFixed(1);
-      line += ` SMA150:$${r.sma150.toFixed(0)}(${d150}%)`;
+      line += ` SMA150:${px(r.sym, r.sma150.toFixed(0))}(${d150}%)`;
     }
     // KORRIGIERT (09.09.2026, echte Daten geprueft): volRatio ist bereits
     // ein reines Verhaeltnis (z.B. 1.25 = 1.25x), KEIN Prozentwert — die
@@ -2076,9 +2097,9 @@ function buildTickerListString(top10) {
     // s. Kommentar in normalizeTicker()).
     if (r.fSetup) {
       line += ` FiboSrv:${r.fSetup}`;
-      if (r.fNextName) line += `(${r.fNextName}@$${r.fNextP})`;
+      if (r.fNextName) line += `(${r.fNextName}@${px(r.sym, r.fNextP)})`;
       if (r.fScore != null) line += ` Score:${r.fScore}`;
-      if (r.fStrike != null) line += ` Strike:$${r.fStrike}`;
+      if (r.fStrike != null) line += ` Strike:${px(r.sym, r.fStrike)}`;
     }
 
     if (r.vcpDetected) {
@@ -2143,11 +2164,11 @@ function buildOptionsTickerListString(top10) {
 
     const rawStrike = (t.ema200 != null && t.atr != null) ? (t.ema200 - 1.5 * t.atr) : null;
     const strikeTxt = (rawStrike != null && rawStrike < t.price)
-      ? ` Strike(EMA200-1.5xATR):$${rawStrike.toFixed(2)}`
+      ? ` Strike(EMA200-1.5xATR):${px(t.sym, rawStrike.toFixed(2))}`
       : (rawStrike != null) ? ' Strike(EMA200-1.5xATR):n/a(Wert über Kurs)' : '';
 
     return `${i + 1}. ${t.sym}`
-      + ` Kurs:$${t.price != null ? t.price : '--'}`
+      + ` Kurs:${px(t.sym, t.price != null ? t.price : '--')}`
       + ` ${volLabel}`
       + ` RSI:${t.rsi != null ? Math.round(t.rsi) : '--'}`
       + ` ATR:${t.atr != null ? t.atr : '--'}`
@@ -2254,7 +2275,7 @@ const DEFAULT_OPTS_CFG = {
 // 1:1 aus openKiBriefing() (index.html) übernommen — die Feldlegende, die
 // der KI vor der Ticker-Liste erklärt, was welches Kürzel bedeutet.
 const DATA_LEGENDE = 'FELDERKLÄRUNG (NUR diese Felder sind verfügbar — nichts anderes verwenden!):\n'
-  + '  Kurs:$XX       = aktueller Handelskurs aus Scanner (EINZIGE Kursquelle)\n'
+  + '  Kurs:XX        = aktueller Handelskurs aus Scanner (EINZIGE Kursquelle) in Boersenwaehrung: $XX = USD; "XX EUR"/"XX SEK"/"XX AUD" = Euro/Kronen/austral. Dollar; "XX GBp" = britische PENCE (1/100 Pfund, NICHT Pfund); ohne Waehrungsangabe = Waehrung nicht belegt, dann keine Waehrung nennen. Gleiches gilt fuer alle weiteren Kurswerte der Zeile (EMA, SMA, ATR, 52W, Strike)\n'
   + '  S:XX           = Composite Score 0-100\n'
   + '  X/3            = Bullish-Signale (MACD/OBV/MA50)\n'
   + '  Markt:XX       = Handelsboerse/-zeit des Titels: US (NYSE/NASDAQ/OTC — GILT AUCH für ADRs nicht-amerikanischer Unternehmen wie SAP/ASML/RIO, da diese selbst auf US-Boersen handeln!) oder DE/FR/NL/IT/CH/UK/DK/SE/AU (Heimatboerse). Massgeblich fuer Zeitzonen-/Gap-Risiko ist AUSSCHLIESSLICH dieses Feld — NIEMALS aus dem Tickersymbol selbst erraten (z.B. Ticker "DE" = Deere & Co., NYSE, NICHT das Laenderkuerzel Deutschland).\n'
@@ -2264,7 +2285,7 @@ const DATA_LEGENDE = 'FELDERKLÄRUNG (NUR diese Felder sind verfügbar — nicht
   + '  ★PutDebit-Setup = Markov bärisch UND IV hoch → Put-Kauf mit Prämienunterstützung\n'
   + '  ⚡LabelWarn = Markov Label-Verifikation fehlgeschlagen → Regime-Signal mit Vorsicht interpretieren\n'
   + '  ER:Xd          = Earnings in X Tagen\n'
-  + '  EMA200-Kurs:$XX= 200-Tage-EMA Kurswert (≠ Handelskurs!)\n'
+  + '  EMA200-Kurs:XX = 200-Tage-EMA Kurswert in Boersenwaehrung wie Kurs (≠ Handelskurs!)\n'
   + '  RS-Rating:XX   = Relative Staerke-Rating vs Gesamtmarkt, IBD-Stil-Perzentil-Rating (0-99, hoeher=staerker)\n'
   + '  RS:XX          = Relative Performance vs S&P500 in % (Live-Scan-Modus, ROH-Prozentwert, kann negativ sein — NICHT mit RS-Rating verwechseln)\n'
   + '  52W-H:X%       = Abstand vom 52-Wochen-Hoch\n'
@@ -2277,7 +2298,7 @@ const DATA_LEGENDE = 'FELDERKLÄRUNG (NUR diese Felder sind verfügbar — nicht
   + '  Preisverengung-Ansatz(Nx, Verengung nicht erfuellt) = Kontraktionen erkannt, letzte Kontraktion aber NICHT enger als die vorherigen — NIEMALS als Preisverengung oder VCP werten\n'
   + '  Tightness:X%   = Kurs-Tightness-Kennzahl (je niedriger, desto enger die juengste Konsolidierung)\n'
   + '  IVP:XX%ile(YT) IV:Z% HV(20:A/50:B/100:C) = echtes IV-Perzentil (Y=Tage Historie), aktuelle IV, dahinterliegende historische Volatilitaeten ueber 20/50/100 Tage (Referenz zur Einordnung, ob Vola kurzfristig oder strukturell erhoeht/erniedrigt ist)\n'
-  + '  SMA150:$XX(Y%) = 150-Tage-Linie (Minervini Stage-2-Kriterium), Y%=Abstand Kurs zur Linie\n'
+  + '  SMA150:XX(Y%)  = 150-Tage-Linie in Boersenwaehrung wie Kurs (Minervini Stage-2-Kriterium), Y%=Abstand Kurs zur Linie\n'
   + '  [Strat:...]    = Strategie-Fit-Scores (>30) fuer: SEPA=Minervini, Swing=Swing-Pullback, MR=Mean-Reversion, Short⬇=Breakdown, Fade=Fading-Short, Breakout=Breakout, VCP=VCP-Setup-Score (numerischer Fit, ergaenzt die Preisverengung✓-Detailmetriken oben), KO=KO-Zertifikat-Long, Div=Dividend-Growth, Value=Value\n'
   + 'NICHT VERFÜGBAR (niemals erfinden): EPS, Umsatz (ausser Value-/Dividend-Kandidaten mit expliziten Feldern oben)\n\n';
 
