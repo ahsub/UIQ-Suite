@@ -158,3 +158,58 @@ H21.0 wurde nie committet; H21.1 ist der erste Commit.
 - Vorheriges Protokoll: `UIQ-Suite/docs/UEBERGABE-2026-12-01.md`
 
 ---
+
+## Nachtrag 02.12.2026, ca. 13:00–19:45 Uhr MEZ — №80/№81 im Betrieb, SUITE №82 bis zur Abnahme, №83
+
+Vorlauf (01.12.2026 abends, nach Nachtrag 2 des Protokolls vom 01.12.): Merge №80/№81 mit Deployment nach Axels Freigabe. `axel-scanner` `main` = `113429d` (v518, über Cloudflare Pages ausgeliefert), `ko-modules` `main` = `6fabca4` (2.56.1), UIQ-Suite-Generator mit Vendor 2.56.1 (`fadd788`, `f9967f2`).
+
+### P1. Ablauf und Entscheidungen
+
+- **Erster Nachtlauf mit №81 (02.12. früh):** Digest-Lauf 46808501357 erfolgreich, Vendor-Prüfung „identisch zu ko-modules@6fabca4“, Batch 15/15. Kosten laut Lauf-Log 0,790 USD gegenüber 0,721 USD am 30.11. (alter Prompt), also +0,069 USD je Nacht (Schätzung in `ABNAHME-81` §10: +0,16 USD im Batch).
+- **Befunde in der öffentlichen Momentum-Ausgabe vom 02.12.:** „VCP✓ … bestätigt“ (die Eingabelegende definierte VCP✓ selbst als „bestaetigt“), IVP als realisierte Volatilität beschrieben, „$“ bei einem Titel mit Börsensuffix (Kurs fest mit „$“), vom Template erzwungener Tautologie-Satz, Modellwissen und eine erfundene Modellregel. Der Klassifikator von №81 hatte die VCP-Behauptung nicht erfasst.
+- **SUITE №82 „Eingabeformat, Begriffsdefinitionen, Prüfmuster“ (Q1–Q5):** angelegt, nach Review präzisiert, auf `main` (`5fe015c`, v4.50). Umsetzungsauftrag Axel: Q1, Q2, Q4, Q5 zuerst, Q3 als eigener Schritt; homeMarket-Fehler als eigener Eintrag nach Runde 2.
+- **Umsetzung auf Prüf-Branches** `impl-82-eingabe-begriffe`:
+  - Q1: Kennzeichen „Preisverengung✓(…)“ statt „VCP✓(…)“, Datenlegende „KEINE Bestaetigung eines klassischen VCP“.
+  - Q2/Q5: Guardrail j1 (Kennzeichen), j7 (IVP = implizit, HV = realisiert, alle Strategien), j8 (Modellwissen), j9 (keine erfundenen Modellregeln), Trade-off-Satz ersetzt.
+  - Q3: Börsenwährung je Suffix (`CCY_BY_SUFFIX`), ohne Suffix und `-USD` = „$“, unbekannter Suffix = keine Währung. Beleg nach Review vollständig: alle 718 Titel ohne Suffix laut Yahoo in USD, 33 mit Suffix, 13 Krypto; Strikes sind berechnete Kursniveaus.
+  - Q4: Grundsatz in j1 und in SUITE: jede nicht verneinte Behauptung eines bestätigten klassischen VCP ist ein Verstoß, unabhängig vom VolKontr; bei VolKontr ≥ 1,0 Vermerk S1. Neue Prüfmusterfamilie mit Titel- und VolKontr-Beleg je Treffer.
+- **SUITE №83 homeMarket (nach Runde 2):** `_derive_home_market()` kennt `.MC` und `.BR` nicht; 13 `-USD`-Titel werden als US geführt. Nur Dokumentation, keine Behebung.
+- **KI-Testserie №82** (Freigabe Reviewer und Axel): Skript `lauf-82.sh`, alles über volle Commit-Hashes und vorab geprüfte SHA-256-Werte, Teil 1 vor jedem KI-Aufruf. Automatisches Ergebnis **REVIEW_REQUIRED** (neu 0 AFFIRMED, 1 UNCLEAR; alt 3 AFFIRMED, 8 UNCLEAR). Manuelles Ergebnisreview: der UNCLEAR-Treffer ist eine Verneinung („kein von UIQ bestätigtes Ausbruchsereignis“), keine bestätigte Regelverletzung für Q1–Q4. Einzelheiten und Prüfsummen: `docs/ABNAHME-82-2026-12-02.md`.
+- **Auf `main` übernommen (je Reviewer-Prüfung und Freigabe Axel, Fast-Forward):** Abnahmebericht №82 (`b466233`), danach №83 und №82-Nachtrag (`1e0e3d4`, SUITE v4.52).
+
+### P2. Stände
+
+| Repository | Branch | Commit | Inhalt |
+|---|---|---|---|
+| UIQ-Suite | `main` | `1e0e3d4` | SUITE v4.52 (№82, №82-Nachtrag, №83), `ABNAHME-82`; Generator unverändert mit Vendor 2.56.1 |
+| UIQ-Suite | `impl-82-eingabe-begriffe` | `9e2345f` | Generator v1.32 (Kennzeichen, Legende, Q3 `px()`), Vendor 2.57.1, Drift-Pin `2eb8db5` — **nicht gemergt** |
+| ko-modules | `impl-82-eingabe-begriffe` | `2eb8db5` | `ko-prompts.js` 2.57.1 (Vorgänger `7c5f011` = 2.57.0) — **nicht gemergt** |
+| axel-scanner | `impl-82-eingabe-begriffe` | `33c9030` | v519: Kennzeichen, Q3 `_px()` in den KI-Prompts, Pin `2eb8db5`; Tests `best-opportunity` 42/42, `strategy-output-82` Selbsttest 59/59 — **nicht gemergt, nicht deployt** |
+| axel-scanner | `main` | `113429d` | v518, ausgeliefert (unverändert) |
+| ko-modules | `main` | `6fabca4` | 2.56.1 (unverändert) |
+
+Prüf-Branches `review-suite-82-eingabe-begriffe`, `review-suite-83-homemarket` (`b5d1a2a`), `review-suite-82-nachtrag` (`547324c`), `review-suite-83-82-auf-b466233` (`1e0e3d4`) und `review-abnahme-82` (`b466233`) bleiben stehen; ihr Inhalt ist auf `main`. Rohdaten der Testserie lokal unter `~/uiq-test82/lauf-82-2026-12-02/` (enthalten Einzeltitel, nicht öffentlich).
+
+### P3. Was sich verbessert hat
+
+- **Im Betrieb (seit №80/№81):** Die öffentlichen KI-Texte kennzeichnen, was UIQ nicht berechnet (Pivot, Ausbruchsereignis, Ausbruchsvolumen), stellen gleichauf liegende Titel als Top-Kohorte statt als Rangfolge dar und erhalten kein Strategie-Gate, solange dessen Datenbasis nicht nachgewiesen ist. „Beste Chancen“ ist bis zu diesem Nachweis gesperrt, statt auf ungesicherter Grundlage zu empfehlen.
+- **Vorbereitet und getestet, aber noch nicht im Betrieb (№82):** Die Eingabe an die KI behauptet selbst kein VCP mehr; IVP und HV werden in allen Strategien richtig unterschieden; Kurse von Titeln mit Börsensuffix erscheinen in ihrer Börsenwährung; Modellwissen und erfundene Regeln sind ausdrücklich ausgeschlossen. Im Vergleich auf demselben Snapshot verschwanden im neuen Stand die im alten Stand gezählten VCP-Bestätigungen, IVP-Verwechslungen und Dollarangaben beim europäischen Titel.
+- **Prüfverfahren:** Testserien laufen nun über ein vorab geprüftes Skript mit Commit-Pins, Datei-Prüfsummen, Protokoll der Laufparameter und gesichertem Exitcode; automatisches Ergebnis und manuelle Bewertung werden getrennt dokumentiert.
+
+### P4. Offene Punkte und nächste Schritte
+
+1. **Merge №82:** eigene Merge-Prüfung und Freigabe Axel. Reihenfolge: ko-modules `impl-82` per Fast-Forward → UIQ-Suite `impl-82` → axel-scanner `impl-82`. Der UIQ-Suite-Merge wirkt im nächsten Nachtlauf, der axel-scanner-Merge ist sofort Deployment; nach PFLICHT-HEADER Punkt 8 nur eine Produktionsänderung je Nacht — Aufteilung bei der Merge-Prüfung festlegen.
+2. **Backlog nach Runde 2:** Klassifikator N1b mit Einschub zwischen „kein“ und Begriff; Übernahme von STRATEGIEPRINZIP-Anweisungstext in öffentliche Ausgaben (beide Stände, nicht durch №82); №83 homeMarket; Gate-Datenbasis; regimeabhängige Fading-Schwelle; Währungsfeld aus dem Aggregator; Verweis „Rev. H20.1“ in №79 → H20.7; Score-Sättigung; PANIC-Teilstring.
+3. **Nächste Testserie:** Hinweise des Reviewers übernehmen — API-Schlüssel erst unmittelbar vor dem KI-Aufruf exportieren; Skript mit `exit "$RC"` beenden.
+4. **Digest-Vergleich aller 15 Strategien (30.11. vs. 01.12.):** wartet auf Axels Wrangler-Export nach `~/uiq-test81/digest-vergleich`.
+5. **API-Schlüssel:** der für die Testserie verwendete Schlüssel wurde versehentlich im Chat sichtbar; Löschung in der Anthropic Console durch Axel, Bestätigung steht aus.
+6. **Samstag 05.12., 12:00 Uhr:** geplante Prüfung des TR-Backups (unverändert).
+
+### P5. Fehler und Korrekturen dieses Nachtrags
+
+- **Q4 strenger als der Wortlaut (Claude):** Die Prüfregel war strenger als die Spezifikation; nach Review in Prompt (2.57.1) und SUITE verankert, eine danach widersprüchliche SUITE-Zeile in `547324c` entfernt.
+- **Q3 nur mit Stichprobe belegt (Claude):** zunächst 14 Titel ohne Suffix geprüft; nach Review alle 718.
+- **Testharnisch:** zwei Muster zählten dieselbe Formulierung doppelt (Überlappung bereinigt); Selbsttest brauchte einen Snapshot (jetzt eigenständig).
+- **Dynamischer QQQ-Kontext nicht dokumentiert (Claude):** vom Reviewer gefunden; danach als gemeinsamer Zusatz-Input im Laufprotokoll ausgewiesen, Commit-Pins ins Protokoll, `pipefail` und Exitcode gesichert.
+- **Probelauf unvollständig:** Den vollständigen Trockenlauf des Skripts konnte Claude in der eigenen Umgebung nicht abschließen; geprüft waren Teil 1 mit denselben Dateien und die Syntax.
+- **Bedienung:** ein erster Startversuch mit dem älteren Befehlsblock brach vor jedem KI-Aufruf ab; danach wurde der API-Schlüssel im Terminal als Befehl eingegeben und so im Chat sichtbar. Künftig Befehle nur als Skript übergeben.
