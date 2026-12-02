@@ -201,9 +201,10 @@ Prüf-Branches `review-suite-82-eingabe-begriffe`, `review-suite-83-homemarket` 
 1. **Merge №82:** eigene Merge-Prüfung und Freigabe Axel. Reihenfolge: ko-modules `impl-82` per Fast-Forward → UIQ-Suite `impl-82` → axel-scanner `impl-82`. Der UIQ-Suite-Merge wirkt im nächsten Nachtlauf, der axel-scanner-Merge ist sofort Deployment; nach PFLICHT-HEADER Punkt 8 nur eine Produktionsänderung je Nacht — Aufteilung bei der Merge-Prüfung festlegen.
 2. **Backlog nach Runde 2:** Klassifikator N1b mit Einschub zwischen „kein“ und Begriff; Übernahme von STRATEGIEPRINZIP-Anweisungstext in öffentliche Ausgaben (beide Stände, nicht durch №82); №83 homeMarket; Gate-Datenbasis; regimeabhängige Fading-Schwelle; Währungsfeld aus dem Aggregator; Verweis „Rev. H20.1“ in №79 → H20.7; Score-Sättigung; PANIC-Teilstring.
 3. **Nächste Testserie:** Hinweise des Reviewers übernehmen — API-Schlüssel erst unmittelbar vor dem KI-Aufruf exportieren; Skript mit `exit "$RC"` beenden.
-4. **Digest-Vergleich aller 15 Strategien (30.11. vs. 01.12.):** wartet auf Axels Wrangler-Export nach `~/uiq-test81/digest-vergleich`.
-5. **API-Schlüssel:** der für die Testserie verwendete Schlüssel wurde versehentlich im Chat sichtbar; Löschung in der Anthropic Console durch Axel, Bestätigung steht aus.
-6. **Samstag 05.12., 12:00 Uhr:** geplante Prüfung des TR-Backups (unverändert).
+4. **№84 (neu, Axel: „muss erledigt werden“, nach Runde 2):** Belegregeln j7–j9 gelten bisher nur im Public-Pfad, nicht im EIC-Pfad (Befund aus dem EIC-Briefing CSP ATM/NA vom 02.12.2026: IVP als historische Volatilität, falsches Modellwissen, Prognosen). SUITE-Eintrag auf Prüf-Branch `review-suite-84-eic-guardrails`.
+5. **Digest-Vergleich aller 15 Strategien (30.11. vs. 01.12.):** wartet auf Axels Wrangler-Export nach `~/uiq-test81/digest-vergleich`.
+6. **API-Schlüssel:** Der für die Testserie verwendete Schlüssel wurde versehentlich im Chat sichtbar und am Abend deaktiviert. Er war zugleich der Produktionsschlüssel. Ersetzt durch eigene Schlüssel mit Workspace „Default“ für GitHub (`ko-aggregator`, per Testaufruf geprüft) und den Worker `ko-ai` (EIC-Briefing geprüft). Schlüssel mit Bereich „Organization“ scheitern ohne Header `anthropic-workspace-id` und werden nicht verwendet. Offen: Löschen der nicht mehr benötigten Schlüssel; Bestätigung im Nachtlauf 03.12. (Log: „15/15 Strategien insgesamt erfolgreich“, Enrichment ohne „ANTHROPIC_API_KEY fehlt“).
+7. **Samstag 05.12., 12:00 Uhr:** geplante Prüfung des TR-Backups (unverändert).
 
 ### P5. Fehler und Korrekturen dieses Nachtrags
 
