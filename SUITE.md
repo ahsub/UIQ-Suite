@@ -1,7 +1,7 @@
 # Investment-Suite — Dachdokument
 
 
-**Version:** 4.52
+**Version:** 4.53
 **Stand:** 02.12.2026
 **Ablage:** `ahsub/UIQ-Suite/SUITE.md` (Single Source; Kopie in ko-aggregator/docs ist Verweis-Stub)
 **Geltung:** Verbindlich für alle Suite-Module. Bei Widerspruch zwischen diesem Dokument und einer Modul-STRATEGIE gilt: Grundgesetze und Konsistenz-Standards aus SUITE.md schlagen Modul-Regeln; fachliche Modul-Spezifika bleiben Sache der Module.
@@ -2839,10 +2839,30 @@ Eine gemeinsame Einstiegsseite als Klammer nach außen: die vier/fünf Module mi
 
     *Verwandt mit: №82 (Q3 Währung), KO-5-Guardrail (Gap-/Overnight-Risiko).*
 
+84. **EIC-Prompt: Belegregeln j7–j9 auch im EIC-Pfad (neu 02.12.2026, Umsetzung nach Runde 2)**
+
+    **Status:** DOKUMENTIERT · **Umsetzung frühestens nach Abschluss und Auswertung von Runde 2** (Prompt-Änderung im Live-Pfad) · eigener Prüf-Branch, eigener Review, Abnahme nach dem Verfahren von №81/№82
+    **Anlass:** EIC-Briefing „Options-Desk CSP ATM/NA“ vom 02.12.2026 (Live-Pfad über den Worker `ko-ai`), von Axel geprüft.
+    **Befund (Code, `ko-prompts.js` 2.57.1 = `ko-modules@2eb8db5`):** Die Belegregeln j1–j9 (`_belegGrenzenGuardrail()`) werden nur im 9-Punkte-Schema des Public-Pfads eingefügt. Die EIC-Zweige (`ctx.isEic === true`) erhalten sie nicht. Mit dem Merge von №82 gelten j7–j9 daher weiterhin nicht für EIC-Ausgaben.
+    **Beobachtete Mängel in der EIC-Ausgabe vom 02.12.2026 (ohne Einzeltitel):**
+    - IVP durchgehend als „historische Volatilität“ beschrieben und mit „HVP“ vermischt (Gegenstand von j7).
+    - Modellwissen ohne Datengrundlage, teils falsch: ein Bank-ADR als „Emerging Market ETF“ bezeichnet, Sektorzuordnungen ohne Datenfeld (Gegenstand von j8).
+    - Prognoseaussagen aus Einzelindikatoren („RSI 72 … Rebound wahrscheinlich“).
+    - Widersprüchliche Zählung der Noten-Verteilung und mehrere Wortfehler.
+    **Anforderungen (nach Runde 2):**
+    1. j7 (Volatilitätsbegriffe), j8 (Modellwissen) und j9 (keine erfundenen Modellregeln) in alle EIC-Zweige übernehmen; prüfen, ob j1–j6 dort ebenfalls fehlen und gelten sollen.
+    2. Prüfen, welche weiteren Live-Prompts (Morning Briefing, Auto-Macro, Options-KI-Briefing) dieselbe Lücke haben; Ergebnis im Eintrag festhalten.
+    3. Prognoseverbot aus Einzelindikatoren im EIC-Pfad ausdrücklich regeln; die Handlungsparameter des EIC-Modus (Strike, DTE, Rollkriterium) bleiben zulässig und als Modellableitung gekennzeichnet.
+    4. Abnahme: deterministischer Prompt-Vergleich alt/neu und KI-Vorher-/Nachher-Test im EIC-Pfad mit dem dort verwendeten Modell, Prüfmuster wie №82 (IVP/HV, Modellwissen), automatisches Ergebnis und manuelle Bewertung getrennt.
+    **Nicht Teil dieses Eintrags:** Änderungen während Runde 2; Scoring, Gates, Aggregator, Track Record.
+
+    *Verwandt mit: №81 (Belegpflicht), №82 (j7–j9).*
+
 ## Fortschreibungshistorie
 
 | Version | Datum | Änderung |
 |---|---|---|
+| 4.53 | 02.12.2026 | №84 EIC-Prompt: Belegregeln j7–j9 gelten bisher nur im Public-Pfad – Befund aus dem EIC-Briefing vom 02.12.2026 dokumentiert, Umsetzung nach Runde 2. |
 | 4.52 | 02.12.2026 | Nachtrag №82 nach Implementierungs-Review: Q3 Währungsbeleg für alle Listings des Universums (Snapshot 02.12.2026), Strike-Werte als berechnete Niveaus, Grenze für neue Titel; Q4-Grundsatz „UIQ bestätigt kein klassisches VCP“ (AFFIRMED unabhängig vom VolKontr, S1-Vermerk bei ≥ 1,0), gleichlautend in Prompt-Regel j1. |
 | 4.51 | 02.12.2026 | №83 Aggregator-Datenfeld `homeMarket`: unvollständige Börsenzuordnung (`.MC`, `.BR` und Krypto als `US`) – dokumentiert, Umsetzung nach Runde 2; Verbraucher und Anforderungen festgehalten; Abgrenzung zu №82 Q3. |
 | 4.50 | 02.12.2026 | №82 Strategie-Ausgaben: Eingabeformat, Begriffsdefinitionen und Prüfmuster – Prüfauftrag (nur Doku, keine Implementierung): Befunde aus der öffentlichen Momentum-Ausgabe vom 02.12. (erster Digest mit ko-prompts.js 2.56.1): „VCP✓“ in Eingabe und Legende als Bestätigung definiert, IVP als realisierte Volatilität bezeichnet (Verbot nur für Optionsstrategien), „$“ fest für alle Märkte, Prüflücke des №81-Klassifikators („VCP✓ … bestätigt“), kleinere Formulierungsmängel; Arbeitspakete Q1–Q5, Abnahme nach dem Verfahren von №81; Scoring/Gates/calc_vcp()/Aggregator/Track Record ausgenommen. |
