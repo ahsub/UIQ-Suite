@@ -2,7 +2,7 @@
 
 
 **Version:** 4.50
-**Stand:** 01.12.2026
+**Stand:** 02.12.2026
 **Ablage:** `ahsub/UIQ-Suite/SUITE.md` (Single Source; Kopie in ko-aggregator/docs ist Verweis-Stub)
 **Geltung:** Verbindlich für alle Suite-Module. Bei Widerspruch zwischen diesem Dokument und einer Modul-STRATEGIE gilt: Grundgesetze und Konsistenz-Standards aus SUITE.md schlagen Modul-Regeln; fachliche Modul-Spezifika bleiben Sache der Module.
 **Fortschreibung:** Claude, versioniert, analog den Modul-Strategiedokumenten.
@@ -2795,10 +2795,10 @@ Eine gemeinsame Einstiegsseite als Klammer nach außen: die vier/fünf Module mi
 
     | Nr. | Prüfgegenstand | Abnahmekriterium |
     |---|---|---|
-    | Q1 | VCP-Kennzeichnung | Kennzeichnung und Legende sagen nur, was `calc_vcp()` prüft (z. B. `Preisverengung✓` statt `VCP✓`, Legende „Preisverengung erkannt, Volumen nicht Bedingung“). Eine VCP-Bestätigung wird nur behauptet, wenn die festgelegten Kriterien einschließlich Volumenrückgang erfüllt sind; bis dahin keine solche Kennzeichnung. Generator und Live-Pfad identisch |
+    | Q1 | VCP-Kennzeichnung | Drei Ebenen werden getrennt: (a) **Berechnung:** `calc_vcp()` bleibt unverändert und erkennt weiterhin Preisverengung und Trend; №82 ändert weder diese Definition noch führt es ein Scoring-Kriterium ein. (b) **Kennzeichnung in Eingabe und Legende:** sagt nur, was `calc_vcp()` erkennt, z. B. `Preisverengung✓` statt `VCP✓`, Legende „Preisverengung erkannt (Kontraktionen, Trend); Volumenrückgang ist keine Bedingung dieser Erkennung“. (c) **Fachliche Aussage „klassisches VCP bestätigt“:** ist keine Kennzeichnung der Eingabe, sondern eine Aussage der KI-Ausgabe; für sie gelten die Beleggrenzen aus №81 (P2/j1), insbesondere darf sie nicht allein aus der erkannten Preisverengung abgeleitet werden. Generator und Live-Pfad identisch |
     | Q2 | Volatilitätsbegriffe | Equity- und Options-Prompt definieren IVP (Perzentil der impliziten Volatilität), IV und HV getrennt; das Verbot, IVP als realisierte oder historische Volatilität zu bezeichnen, gilt für alle Strategien, nicht nur `istOptions` |
     | Q3 | Währung | Kurs- und Linienwerte werden mit der tatsächlichen Börsenwährung des Titels ausgegeben (Quelle der Währung im Implementierungsauftrag belegen); Legende angepasst; Generator und Live-Pfad identisch |
-    | Q4 | Prüfmuster | Der Klassifikator erfasst zusätzlich Konstruktionen wie `VCP✓ … bestätigt`, `VCP … bestätigt` und gleichwertige Bestätigungsbehauptungen; Treffer werden wie bisher NEGATED/UNCLEAR/AFFIRMED klassifiziert. Zusätzlich semantische Prüfregel: Wird eine Bestätigung behauptet, obwohl ein dafür notwendiges Kriterium in den Eingabedaten nicht erfüllt ist (z. B. Volumen-Kontraktionsfaktor ≥ 1,0), gilt der Treffer als AFFIRMED. Positive und negative Selbsttests je neuer Regel; die bestehenden Regeln N1a–N3 bleiben unverändert |
+    | Q4 | Prüfmuster | Der Klassifikator erfasst zusätzlich Konstruktionen wie `VCP✓ … bestätigt`, `VCP … bestätigt` und gleichwertige Bestätigungsbehauptungen; Treffer werden wie bisher NEGATED/UNCLEAR/AFFIRMED klassifiziert. Zusätzlich semantische Prüfregel: Eine Aussage, die als **Bestätigung des klassischen VCP-Musters** formuliert ist (z. B. „VCP bestätigt“, „VCP✓ … bestätigt“), gilt als AFFIRMED, wenn in den Eingabedaten des betreffenden Titels der Volumen-Kontraktionsfaktor ≥ 1,0 ist. Die bloße Beschreibung der von UIQ erkannten Preisverengung (Q1 b) ist kein Treffer. Die Regel ist eine Prüfregel für die Ausgabe; sie ändert weder die Berechnung von `calc_vcp()` noch das Scoring. Positive und negative Selbsttests je neuer Regel; die bestehenden Regeln N1a–N3 bleiben unverändert |
     | Q5 | Formulierungsmängel | (a) inhaltsleeren Hoch-Abstandssatz in der Vorlage für Abschnitt 6 entfernen oder sinnvoll fassen; (b) nicht aus UIQ-Daten belegte Branchen-/Produktzuordnungen weglassen oder als Modellwissen kennzeichnen; (c) keine Zuschreibung von Regeln an UIQ, die im Modell nicht existieren |
 
     **Schutzregeln (wie №81):** keine Scheingenauigkeit; keine Änderung von Kennzahlen, nur ihrer Bezeichnung; keine stillschweigende Erweiterung über Q1–Q5 hinaus.
