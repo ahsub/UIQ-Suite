@@ -1,7 +1,7 @@
 # Investment-Suite — Dachdokument
 
 
-**Version:** 4.54
+**Version:** 4.55
 **Stand:** 03.12.2026
 **Ablage:** `ahsub/UIQ-Suite/SUITE.md` (Single Source; Kopie in ko-aggregator/docs ist Verweis-Stub)
 **Geltung:** Verbindlich für alle Suite-Module. Bei Widerspruch zwischen diesem Dokument und einer Modul-STRATEGIE gilt: Grundgesetze und Konsistenz-Standards aus SUITE.md schlagen Modul-Regeln; fachliche Modul-Spezifika bleiben Sache der Module.
@@ -2869,7 +2869,12 @@ Eine gemeinsame Einstiegsseite als Klammer nach außen: die vier/fünf Module mi
     - Der reguläre Lauf am 03.12. um 04:15 UTC (Lauf `47033825674`, Schlusskurse) übersprang den Digest („Kein neuer Handelstag seit letztem Digest“) und den Track-Record-Snapshot (Dedupe).
     - Alle Aggregator-Läufe seit 09.11.2026 geprüft: Dies ist der einzige Start innerhalb der US-Handelszeit. Frühere zeitgesteuerte Läufe starteten mit Verzögerungen von mehreren Stunden, aber außerhalb der Sitzung.
     - **Korrektur des Digest** (Freigabe Axel, 03.12.2026): Lauf `47049139760` (06:19 UTC, `force_regenerate=true`, Referenztag 02.12., Marktstand `SNAP-20261203-062713Z`) ersetzte die öffentlichen `latest`-Einträge für **14/15 Strategien**. Für **Dividend** entstand keine Anfrage (keine Kandidaten nach Filterung oder alle durch das Eignungs-Gate ausgeschlossen; im Batch-Modus nicht protokolliert). Der öffentliche Dividend-Text stammt deshalb weiter aus Lauf `46932714696` (Intraday); bewusst nicht gelöscht. Die Archivpfade `archive/recommendations/2026/12/02/…` und `archive/digest/2026/12/02.json` enthalten unverändert die Intraday-Fassung (Schreiben nur, wenn noch nicht vorhanden); `internal/ai_budget/2026-12-02` wurde überschrieben (Werte des Intraday-Laufs im Log von `46932714696`). Die korrigierte Fassung wird lokal per Wrangler-Export gesichert (Prüfsummen im Übergabeprotokoll).
-    - **Track Record:** `tr:snap:2026-12-02` bleibt unverändert (Intraday-Basis). Wie dieser Tag in der Auswertung von Runde 2 behandelt wird, entscheidet Axel mit dem Reviewer; keine nachträgliche Änderung der Daten.
+    - **Track Record:** `tr:snap:2026-12-02` bleibt unverändert (Intraday-Basis); keine nachträgliche Änderung der Daten.
+    - **Entscheidung zum 02.12.2026 in Runde 2 (Axel, 03.12.2026, auf Empfehlung des Reviewers; vor der Auswertung festgelegt):**
+      1. Der 02.12.2026 gilt als **nicht auswertbarer Tag** und wird aus der primären Auswertung von Runde 2 ausgeschlossen. Grund: Der Track-Record-Snapshot beruht auf Intraday-Kursen; der korrigierte Digest beruht für 14 Strategien auf Schlusskursen, für Dividend weiter auf dem Intraday-Text. Es gibt für diesen Tag keine einheitliche Schlusskursbasis.
+      2. `tr:snap:2026-12-02` bleibt unverändert erhalten. Der Ausschluss wird ausschließlich in der Auswertungs- und Falldokumentation festgehalten, nicht durch Änderung von Produktionsdaten.
+      3. Der Tag zählt nicht als Beobachtung; an seine Stelle tritt der nächste reguläre, gültige Tag innerhalb des bereits festgelegten maximalen Auswertungszeitraums.
+      4. Reichen die gültigen Beobachtungen bis zum festgelegten Endtermin nicht aus, werden der tatsächliche Stichprobenumfang und die Abweichung berichtet; der Zeitraum wird nicht nachträglich verlängert.
     **Anforderungen:**
     1. **Session-Schranke (vorrangig):** Digest und Track-Record-Snapshot werden nur erzeugt, wenn die US-Sitzung des Referenztags beendet ist und dessen Schlusskurse vorliegen. Ein verspäteter Lauf während einer Sitzung darf den Referenztag nicht mit Intraday-Daten als abgeschlossen markieren; er bricht diese Schritte mit Log-Meldung ab.
     2. **Ein einziger maßgeblicher Auslöser:** Vor jeder Umstellung klären, welcher externe Auslöser (Cloudflare-Cron → `workflow_dispatch` 04:15 UTC) aktiv und zuverlässig ist; erst danach den GitHub-Zeitplan anpassen oder abschalten, damit nicht am Ende gar kein Digest entsteht. Doppelte oder verspätete Läufe dürfen keine veraltete Ausgabe veröffentlichen.
@@ -2883,6 +2888,7 @@ Eine gemeinsame Einstiegsseite als Klammer nach außen: die vier/fünf Module mi
 
 | Version | Datum | Änderung |
 |---|---|---|
+| 4.55 | 03.12.2026 | №85 Nachtrag: Entscheidung Axel zum 02.12.2026 in Runde 2 – nicht auswertbarer Tag, Ausschluss aus der primären Auswertung, Snapshot unverändert, Ersatz durch nächsten gültigen Tag im festgelegten Zeitraum, keine Verlängerung. |
 | 4.54 | 03.12.2026 | №85 Digest und Track-Record-Snapshot aus verspätetem Lauf während der US-Sitzung (02.12.2026): Fallprotokoll inkl. Korrekturlauf (14/15, Dividend ohne Anfrage), Anforderungen Session-Schranke, einziger Auslöser, Batch-Protokoll, Korrektur-Archiv. |
 | 4.53 | 02.12.2026 | №84 EIC-Prompt: Belegregeln j7–j9 gelten bisher nur im Public-Pfad – Befund aus dem EIC-Briefing vom 02.12.2026 dokumentiert, Umsetzung nach Runde 2; Abnahme mit Negativtests (IVP/HV, Modellwissen, Einzelindikator-Prognose), Positivtest (Strike/DTE/Rollkriterium als Modellableitung) und Prompt-Inventar. |
 | 4.52 | 02.12.2026 | Nachtrag №82 nach Implementierungs-Review: Q3 Währungsbeleg für alle Listings des Universums (Snapshot 02.12.2026), Strike-Werte als berechnete Niveaus, Grenze für neue Titel; Q4-Grundsatz „UIQ bestätigt kein klassisches VCP“ (AFFIRMED unabhängig vom VolKontr, S1-Vermerk bei ≥ 1,0), gleichlautend in Prompt-Regel j1. |
