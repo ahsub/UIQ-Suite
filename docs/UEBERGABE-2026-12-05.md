@@ -120,14 +120,14 @@ Das private Aufgaben-Repository enthält die Aufgabendokumente, Reviews und die 
 4. Widersprüche in KI-Briefings (Volatilitätskennzahlen, Ampelfarbe einer Options-Strategie, Vorzeichen der Kryptowährungen im Makro-Text).
 5. Doppelter Speicherort für das KI-Tracking (heute bereinigt, Ursache im Code offen).
 6. Track-Record-Abruf in ko-modules scheitert an der Schlüsselprüfung des Sync-Workers (bekannt, zurückgestellt).
-7. momentum-trader-de: Mock-Rückfall und Schlüsselablage im Options-Pfad klären, **bevor** Options-Advisor oder komplexe Strategien eingebunden werden (der Code ist derzeit nicht eingebunden); kleinere Textkorrekturen.
+7. momentum-trader-de: Options-Funktionen bleiben bis zur technischen Bereinigung und gesonderten Freigabe nicht eingebunden; kleinere Textkorrekturen.
 8. Toter Code für Markt-Snapshots in axel-scanner entfernen.
-9. Server-Proxy für Datenschlüssel (zurückgestellt, Entscheidung Axel).
+9. Serverseitige Schlüsselverwaltung (zurückgestellt, Entscheidung Axel).
 10. Review-Ablauf als allgemeiner Claude-Skill mit wählbarem Reviewer-Modell (Wunsch Axel).
 11. Aus dem Protokoll vom 04.12. unverändert offen: TR-Backup-Prüfung (#59), Merge №82 (#18), Prüfung des regulären Laufs vom 04.12., 43 ungeklärte Punkte, Milestone „Go/No-Go Dezember 2026“, GitHub-Rechte des Reviewers.
 
 ## 5. Fehler und Korrekturen
 
 - Annahme „`main` = live“ (Claude) widerlegt; Ursache belegt und als §3 aufgenommen.
-- Aussage zum Alpha-Vantage-Code (Claude) zweimal zu pauschal; präzisiert: vorhanden, derzeit nicht eingebunden (§4 Nr. 7).
+- Aussage zum Status der Options-Funktionen in momentum-trader-de (Claude) zweimal zu pauschal; präzisiert in der Detailfassung.
 - Entwurf 1 dieses Protokolls enthielt zu viele Sicherheitsdetails für ein öffentliches Repository; nach Review aufgeteilt in diese Kurzfassung und eine private Detailfassung.
