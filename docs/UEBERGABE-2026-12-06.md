@@ -100,7 +100,7 @@ Im privaten Aufgaben-Repository: Betriebsnachweis v519, Nachtrag zur Detailfassu
 
 1. **v519 live (№80/№81 und uiq-public-auth).** Entscheidung Axel nach Abstimmung mit dem Reviewer. Vorbedingungen erfüllt: Pin von `ko-prompts.js` liegt auf `main` von ko-modules; nach dem Upload Prüfsummen, Versions-Tag, geladener ko-prompts-Stand 2.56.1, alle Abrufe beim Sync-Worker erfolgreich. „Beste Chancen“ bleibt bis U-10a gesperrt und zeigt beim Aufruf den vorgesehenen Fehlerzustand. Webanwendung und nächtlicher Digest nutzen damit wieder dieselben Prompts.
 2. **Ursache der Abweichung zwischen `main` und Live-Stand geklärt.** Das Projekt, das die Webseite ausliefert, ist nicht mit Git verbunden; live ist nur, was manuell hochgeladen wird. Der fehlschlagende Build gehörte zu einem ungenutzten Worker und ist jetzt von Git getrennt (Worker selbst erhalten). Die Angabe im Protokoll vom 02.12., v518 sei ausgeliefert worden, traf nicht zu.
-3. **Diagnose zu №85 (Auslöser des Aggregator-Laufs).** Einziger externer Auslöser ist ein Watchdog-Worker; seine bereitgestellten Zeitpläne weichen vom Repository ab und sind um einen Wochentag verschoben (Wochentagszählung der Plattform: 1 = Sonntag). Der GitHub-Zeitplan startete in der letzten Woche 5–23 Stunden verspätet; die Session-Schranke aus №85 greift.
+3. **Diagnose zu №85 (Auslöser des Aggregator-Laufs).** Zwei Auslöser sind aktiv: der GitHub-Zeitplan und ein Watchdog-Worker, der einzige externe Auslöser per `workflow_dispatch`. Die bereitgestellten Watchdog-Zeitpläne weichen in den Uhrzeiten vom Repository ab. Die Plattform zählt Wochentage ab 1 = Sonntag, auch in der Repository-Konfiguration; dadurch laufen Watchdog-Zeitpläne gegenüber dem GitHub-Zeitplan (Mo–Fr) um einen Tag versetzt, und ein Kommentar in der Konfiguration („Mo-Fr“) ist falsch. Der GitHub-Zeitplan startete in der letzten Woche 5–23 Stunden verspätet; die Session-Schranke aus №85 greift.
 4. **Review-Auftrag `uiq-ausloeser-85`** in fünf Runden abgenommen, als Grundlage für eine rein lesende Nachweisphase (Phase 0). Keine Entscheidung zwischen den Optionen, keine Umsetzung.
 5. **Vorprüfung №82/№84** (nur lesend): Eine Änderung der EIC-Prompts berührt die Auswertung von Runde 2 nach Code und Protokollen nicht (nicht durch Lauf getestet).
 
@@ -115,10 +115,12 @@ Im privaten Aufgaben-Repository: Betriebsnachweis v519, Nachtrag zur Detailfassu
 1. **№82 bis live (nächste Aufgabe):** Branches in ko-modules (Fast-Forward möglich), UIQ-Suite und axel-scanner zusammenführen. Der axel-scanner-Branch bezeichnet sich als „v519“ und muss auf das aktuelle `main` gesetzt und als **v520** neu nummeriert werden; eigener Review, danach Upload und Live-Prüfung. In `ABNAHME-82-2026-12-02.md` ist der Satz „Merge von axel-scanner ist zugleich Deployment“ zu korrigieren.
 2. **№84:** Belegregeln auch in den EIC-Zweigen. Gesperrt bis nach Runde 2; über eine Aufhebung entscheidet Axel nach №82, nach Gegenlesen durch den Reviewer.
 3. **№85 Phase 0:** Nachweise N1–N6 (nur lesend) nach `uiq-ausloeser-85`; danach Entscheidung über den maßgeblichen Auslöser. Batch-Protokoll und Korrektur-Archiv folgen als eigene Aufgaben.
-4. Review-Ablauf als allgemeiner Claude-Skill mit wählbarem Reviewer-Modell (Wunsch Axel).
-5. Unverändert aus dem Protokoll vom 05.12.: Härtung weiterer Worker-Endpunkte; Widersprüche in KI-Briefings; doppelter Speicherort für KI-Tracking; Track-Record-Abruf in ko-modules; Options-Funktionen in momentum-trader-de; toter Code für Markt-Snapshots; serverseitige Schlüsselverwaltung; Branch-Bereinigung.
+4. Falschen Wochentags-Kommentar in der Watchdog-Konfiguration korrigieren (eigener Punkt, sinnvoll mit Phase 1 von №85).
+5. Review-Ablauf als allgemeiner Claude-Skill mit wählbarem Reviewer-Modell (Wunsch Axel).
+6. Unverändert aus dem Protokoll vom 05.12.: Härtung weiterer Worker-Endpunkte; Widersprüche in KI-Briefings; doppelter Speicherort für KI-Tracking; Track-Record-Abruf in ko-modules; Options-Funktionen in momentum-trader-de; toter Code für Markt-Snapshots; serverseitige Schlüsselverwaltung; Branch-Bereinigung.
 
 ## 5. Fehler und Korrekturen
 
 - Protokoll vom 02.12.: Auslieferung von v518 behauptet, tatsächlich nur gemergt (Ursache §2 Nr. 2).
+- Diagnose №85 (Claude): Wochentagsverschiebung zunächst gegenüber dem Repository statt gegenüber dem GitHub-Zeitplan angegeben; korrigiert nach Review dieses Protokolls.
 - Review-Auftrag №85 (Claude): ein Lauf zur Freitagssitzung irrtümlich als nicht gestartet geführt (falscher Wochentag); durch den Reviewer gefunden und in zwei Runden korrigiert. Tatsächlich ist im geprüften Zeitraum jeder fällige Zeitplan-Lauf gestartet, teils stark verspätet.
