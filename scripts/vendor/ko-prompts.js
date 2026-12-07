@@ -1,6 +1,15 @@
 /**
  * ko-prompts.js — UnderlyingIQ Strategy Prompts Module
  * ══════════════════════════════════════════════════════════════════
+ *  Nachtrag 2.57.1 (02.12.2026, Review №82): j1 um den Grundsatz ergänzt, dass UIQ
+ *  kein klassisches VCP bestätigt (jede nicht verneinte VCP-Bestätigung unzulässig,
+ *  unabhängig vom VolKontr) — deckungsgleich mit Spezifikation und Klassifikator.
+ *  Version: 2.57.0 (02.12.2026) — SUITE №82 Q1/Q2/Q5 (Prüf-Branch impl-82-eingabe-begriffe,
+ *  nicht deployt). Nur Prompt-Texte: j1 nennt das neue Eingabe-Kennzeichen
+ *  „Preisverengung✓“ und stellt klar, dass es keine VCP-Bestätigung ist; neu j7
+ *  Volatilitätsbegriffe (IVP implizit, HV realisiert) für alle Strategien, j8
+ *  Modellwissen kennzeichnen, j9 keine erfundenen Modellregeln; Momentum-
+ *  tradeoffKontext ohne den inhaltsleeren Hoch-Abstandssatz. EIC unverändert.
  *  Version: 2.56.1 (01.12.2026) — SUITE №81 Nachtrag nach KI-Test (Lauf 1, neuer
  *  Stand): Gleichstandsregel ausdruecklich auch fuer den gesamten Abschnitt 9
  *  (abschnitt9, nur Public-9-Punkte-Prompt; EIC und uebrige Regeln unveraendert).
@@ -4159,14 +4168,22 @@ Das bedeutet konkret:
   function _belegGrenzenGuardrail() {
     return 'j) BELEGGRENZEN DER UIQ-DATEN (SUITE №81, 01.12.2026 — gelten '
       + 'für alle Abschnitte):\n'
-      + '  j1) VCP: UIQ erkennt nur eine PREISVERENGUNG (VCP-C = Anzahl '
-      + 'Kontraktionen, VCP-Last = Spanne der letzten Kontraktion). So benennen: '
+      + '  j1) VCP: UIQ erkennt nur eine PREISVERENGUNG (Kennzeichen '
+      + '„Preisverengung✓(…)“ bzw. Felder VCP-C = Anzahl Kontraktionen, '
+      + 'VCP-Last = Spanne der letzten Kontraktion; ältere Eingaben können '
+      + 'dafür noch „VCP✓“ zeigen — auch das ist nur die Preisverengung). '
+      + 'Das Kennzeichen ist KEINE Bestätigung eines klassischen VCP. So benennen: '
       + '„von UIQ erkannte Preisverengung“. Das VOLUMEN getrennt und nur anhand '
       + 'VCP-VolContr beurteilen (Volumen der letzten Kontraktion relativ zum '
       + '20-Tage-Schnitt): Werte ab 1,0 = kein Volumenrückgang; Werte unter 1,0 '
       + '= unter dem Schnitt; erst Werte unter 0,6 bezeichnet UIQ als stark '
       + 'zurückgegangenes Volumen. NIEMALS „bestätigtes VCP“, „klassisches VCP“ '
-      + 'oder „bestätigte VCP-Muster“ allein aus der Preisverengung ableiten.\n'
+      + 'oder „bestätigte VCP-Muster“ allein aus der Preisverengung ableiten. '
+      + 'Grundsatz (SUITE №82 Q4, 02.12.2026): UIQ BESTÄTIGT KEIN klassisches '
+      + 'VCP-Muster. UIQ erkennt Preisverengung und Trend; das Volumen wird '
+      + 'separat ausgewiesen. Eine nicht verneinte Behauptung, ein klassisches '
+      + 'VCP sei bestätigt, liegt vor, sei erfüllt oder vollständig, ist daher '
+      + 'unzulässig — unabhängig vom VolKontr-Wert.\n'
       + '  j2) AUSBRUCH/PIVOT: UIQ berechnet weder einen Pivot noch ein '
       + 'Ausbruchsereignis. VCP-BrkVol ist nur das Volumenverhältnis des '
       + 'LETZTEN Handelstags zum 20-Tage-Schnitt — so benennen, NIEMALS '
@@ -4195,7 +4212,24 @@ Das bedeutet konkret:
       + 'erfinden.\n'
       + '  j6) KEINE SCHEINGENAUIGKEIT: fehlt ein Wert in der Eingabe, '
       + '„liegt nicht vor“ schreiben statt einer sprachlich überzeugenden '
-      + 'Ersatzaussage.\n';
+      + 'Ersatzaussage.\n'
+      + '  j7) VOLATILITÄTSBEGRIFFE (SUITE №82, 02.12.2026, gilt für JEDE '
+      + 'Strategie): IVP = Perzentil der IMPLIZITEN Volatilität (aus '
+      + 'Optionspreisen) im Vergleich zur eigenen Historie; IV = aktuelle '
+      + 'implizite Volatilität; HV(20/50/100) = historische, also '
+      + 'REALISIERTE Volatilität über 20/50/100 Tage. NIEMALS IVP als '
+      + 'realisierte oder historische Volatilität bezeichnen. Liegt statt '
+      + 'IVP nur ein HVP vor, ihn ausdrücklich als historisches '
+      + 'Volatilitäts-Perzentil kennzeichnen.\n'
+      + '  j8) MODELLWISSEN (SUITE №82): Branchen-, Produkt-, Sektor- oder '
+      + 'Unternehmensbeschreibungen, die NICHT in der Eingabe stehen, '
+      + 'weglassen oder ausdrücklich als „allgemeines Wissen, nicht aus '
+      + 'UIQ-Daten“ kennzeichnen; nie als UIQ-Befund darstellen.\n'
+      + '  j9) KEINE ERFUNDENEN MODELLREGELN (SUITE №82): UIQ bzw. „dem '
+      + 'Modell“ nur Regeln, Schwellen und Bewertungen zuschreiben, die in '
+      + 'diesem Prompt oder der Eingabe stehen (z. B. NICHT „das Modell '
+      + 'wertet X als notwendige, aber nicht hinreichende Bedingung“, wenn '
+      + 'es eine solche Regel nicht gibt).\n';
   }
 
   function _buildAbschnitt78(o) {
@@ -6136,9 +6170,13 @@ Das ist der eigentliche Mehrwert des EIC-Modus.
               + 'unmittelbarer Nähe eines Hochs. WICHTIG (Fund zweiter Retest '
               + '04.09.2026): ein größerer Abstand NIEMALS als Hinweis auf eine '
               + '"laufende Korrektur" framen (Ebene-3-Prognose ohne Beleg) — '
-              + 'STATTDESSEN rein deskriptiv: "Ein größerer Abstand beschreibt eine '
-              + 'geringere Nähe zum 52-Wochen-Hoch; innerhalb der Momentum-Logik '
-              + 'kann dieses Merkmal unterschiedlich gewichtet werden." Die '
+              + 'STATTDESSEN rein deskriptiv (Formulierung ersetzt 02.12.2026, SUITE '
+              + '№82 Q5: die frühere Vorgabe „ein größerer Abstand beschreibt eine '
+              + 'geringere Nähe zum Hoch“ war inhaltsleer): "Ein größerer Abstand '
+              + 'bedeutet, dass der Kurs bereits unter dem Jahreshoch liegt; ob '
+              + 'damit ein Rücksetzer zum EMA50 vorliegt, zeigt nur der '
+              + 'EMA50-Abstand (siehe j3)." Den Satz „größerer Abstand = geringere '
+              + 'Nähe zum Hoch“ NICHT verwenden. Die '
               + 'Gewichtung dieser Merkmale ist eine strategische Abwägung, keine '
               + 'Aussage über den zukünftigen Kursverlauf — NIEMALS einen größeren '
               + 'Hoch-Abstand als "Kurspuffer" im Risikosinn framen, das ist keine '
@@ -7284,7 +7322,7 @@ Das ist der eigentliche Mehrwert des EIC-Modus.
 
   // ── PUBLIC API ─────────────────────────────────────────────────────────────
   const KoPrompts = {
-    VERSION: '2.56.1',
+    VERSION: '2.57.1',
 
     STRATEGIES,
     KI_ANTI_HALLUZINATION,
