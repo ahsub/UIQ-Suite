@@ -80,8 +80,8 @@
 # UIQ — Übergabeprotokoll 11.12.2026 → 12.12.2026
 
 **Datum:** 11.12.2026 (Freitag), Session bis ca. 23:00 Uhr MEZ
-**Status:** Aggregator **v5.49.0** (Schritt 1 Morning Briefing) ist auf `main`; der erste Produktionslauf steht noch aus und ist **nicht geprüft**. Schritt 2 (#112) ist abgenommen und wartet als PR auf die Bereitstellung (Browser zuerst, Aggregator danach). Das **Arbeitsmanifest 1.0** gilt seit heute. Die Tests laufen in ko-aggregator und axel-scanner bei jedem Pull Request; im axel-scanner ist ein grüner Lauf Pflicht für den Merge.
-**Zweck:** Öffentliche Kurzfassung. Belege, Prüfaufträge und Reviews liegen im privaten Aufgaben-Repository (`reviews/briefing-schritt1/`, `reviews/briefing-schritt2/`, `reviews/arbeitsmanifest/`).
+**Status:** Aggregator **v5.49.0** (Schritt 1 Morning Briefing) ist auf `main`; der erste Produktionslauf mit dieser Version steht noch aus (letzter Lauf des Aggregator-Workflows 11.12., 11:26 UTC, vor dem Merge um 18:42 UTC). Schritt 2 (#112) ist abgenommen und wartet als PR auf die Bereitstellung (Browser zuerst, Aggregator danach). Das **Arbeitsmanifest 1.0** gilt seit heute. Die Tests laufen in ko-aggregator und axel-scanner bei jedem Pull Request nach `main`; im axel-scanner ist ein grüner Lauf für den Merge Pflicht, Administratoren ausgenommen.
+**Zweck:** Öffentliche Kurzfassung. Belege, Prüfaufträge und Reviews liegen im privaten Aufgaben-Repository.
 
 ## 1. Stand der Repos
 
@@ -89,7 +89,7 @@
 |---|---|---|---|
 | ko-aggregator | `main` | `873e4f0` | v5.49.0 (PR #6, Merge `ce49ba9`), Test-Workflow (PR #8, Merge `20d0fb4`); `873e4f0` ist ein automatischer Log-Commit |
 | ko-aggregator | `fix-112-briefing-kanonisch` | `ac5eb23` | v5.50.0, PR #7 offen, erst nach Browser v519.2 |
-| axel-scanner | `main` | `e2ef9aa` | Test-Workflow (PR #4); Live-Stand unverändert v519.1 |
+| axel-scanner | `main` | `e2ef9aa` | Test-Workflow (PR #4); Live-Stand laut letzter Live-Prüfung v519.1, in dieser Session kein Upload |
 | axel-scanner | `fix-112-briefing-cache` | `55cb4e0` | v519.2, PR #3 offen |
 | UIQ-Suite | `main` | — | nur dieses Protokoll |
 
@@ -97,14 +97,16 @@ Im privaten Aufgaben-Repository: PRs #115, #116 und #118 (Arbeitsmanifest) gemer
 
 ## 2. Abgeschlossen
 
-1. **Morning-Briefing-Debugging (Muse, Tag 3):** Zwischenbilanz von Muse unverändert abgelegt und von Claude gegen Code und sechs Archiv-Snapshots geprüft. Keine Aussage im geprüften Umfang widerlegt, eine Zahlenabweichung (von Muse eingeräumt). Daraus die Aufgaben #109–#114; #111 und #113 sind bis nach Runde 2 gesperrt.
+1. **Morning-Briefing-Debugging (Muse, Tag 3):** Zwischenbilanz von Muse unverändert abgelegt und von Claude gegen Code und sechs Archiv-Snapshots vom 08. bis 11.12. geprüft (Prüfbericht im Aufgaben-Repository). Ergebnis je Befund: bestätigt, teilweise geprüft oder nicht geprüft; keine Aussage widerlegt; eine Zahlenabweichung, von Muse eingeräumt. Daraus die Aufgaben #109–#114; #111 und #113 sind bis nach Runde 2 gesperrt.
 2. **Schritt 1, v5.49.0** (#109, #114, #88): Bezeichnungen und Einheiten der Faktoren im Briefing-Prompt; relative Komponente beim HY-Spread (`signal_relative`, das bisherige Signal bleibt unverändert); DIX-Proxy nur noch aus der FINRA-Datei mit Vollständigkeits- und Frischeprüfung; der veraltete Rückfallpfad ist entfernt. Fünf Review-Runden, Abnahme durch Axel, gemergt.
 3. **Schritt 2 vorbereitet** (#112, „Variante A“): Der kanonische Tagesstand wird einmal geschrieben; spätere oder ungültige Läufe gehen in getrennte Schlüssel. Im Browser gilt ein Cache nur noch für denselben Referenztag. Fünf Review-Runden, Abnahme für Aggregator `ac5eb23` und Browser `55cb4e0`. Regel für Tage ohne kanonischen Stand (Entscheidung Axel): kein Server-Briefing, dafür ein Hinweis in der Oberfläche.
 4. **Arbeitsmanifest 1.0** (uiq-tracker `docs/ARBEITSMANIFEST.md`): verbindlich für alle beteiligten KI-Anwendungen und alle Projekte. Entwurf Claude; vier Review-Runden ChatGPT, zwei Analysen Muse; Abnahme Axel für Fassung 0.6. Der Status der bei der Abnahme offenen Befunde steht in `reviews/arbeitsmanifest/ABNAHME.md`.
-5. **Tests bei jedem Pull Request** in ko-aggregator und axel-scanner (Manifest §6). Der Prüfumfang wird erzwungen: feste Liste der Testdateien, Mindestzahl, zugelassene Skips nur für benannte Tests.
-   - **Erster echter Lauf im ko-aggregator rot:** Im CI fehlte ein Paket, das lokal installiert war. Nach der Korrektur grün mit 166 bestandenen Tests.
-   - **axel-scanner:** grün.
-   - **Pflicht für den Merge:** Im axel-scanner seit heute eingestellt (Axel, Pflicht-Check `tests`). Im ko-aggregator zurückgestellt (#119), weil Produktions-Workflows direkt auf `main` schreiben. Beleg: `873e4f0` heute um 21:57 UTC.
+5. **Tests bei jedem Pull Request nach `main`** in ko-aggregator und axel-scanner (Manifest §6). Der Prüfumfang wird erzwungen, je Repository verschieden:
+   - **ko-aggregator:** feste Liste der Testdateien, mindestens 100 bestandene Tests, Skips nur für benannte Tests.
+   - **axel-scanner:** Pflichtliste der Testdateien; alle übrigen vorhandenen laufen mit; eine Datei, die nur lokal läuft, muss vorhanden sein. Keine Mindestzahl.
+   - **Erster echter Lauf im ko-aggregator rot** (Lauf `48878779818`): Im CI fehlte das Paket `pyyaml`, das lokal installiert war. Nach der Korrektur grün (`48879059578`, laut Laufprotokoll 166 bestandene Tests).
+   - **axel-scanner:** grün (`48878783698`).
+   - **Pflicht für den Merge:** Im axel-scanner seit heute eingestellt (Axel, Pflicht-Check `tests`; gilt laut GitHub nicht für Administratoren). Im ko-aggregator bis zur Klärung der Produktionsabläufe zurückgestellt (#119).
 6. **Rückfrage an den Indexanbieter** (#67): Antwort ausgewertet, Rückfrage mit Freigabe Axels gesendet, im Issue dokumentiert.
 
 ## 3. Regeln ab jetzt
@@ -139,7 +141,8 @@ Im privaten Aufgaben-Repository: PRs #115, #116 und #118 (Arbeitsmanifest) gemer
 - **Prüfauftrag 04 Manifest (Claude):** Die Vergleichsbasis war zuerst falsch (Fassung 0.3 statt 0.4); vor der Prüfung korrigiert.
 - **Prüfskript ko-aggregator (Claude):** Eine Gegenprobe lief zunächst ins Leere, weil das geprüfte Modul auf dem Branch nicht existiert. Sie wurde mit einem vorhandenen Modul wiederholt und schlug wie erwartet fehl.
 - **Lokale Tests als Nachweis:** Der erste echte CI-Lauf war rot (fehlendes Paket), obwohl die lokalen Läufe grün waren. Genau diesen Fall soll Manifest §6 abfangen.
-- **Empfehlung zum Pflicht-Testlauf:** Zuerst für beide Repositories empfohlen. Die Wirkung auf die direkten Produktions-Pushes im ko-aggregator fand Claude erst beim Durchsehen der Workflows; deshalb dort zurückgestellt (#119).
+- **Empfehlung zum Pflicht-Testlauf:** Zuerst für beide Repositories empfohlen. Eine Wechselwirkung mit Produktionsabläufen im ko-aggregator fand Claude erst beim Durchsehen der Workflows; deshalb dort zurückgestellt (#119).
+- **Dieses Protokoll, Fassung `c75f2d3`:** Nach Review korrigiert. Die Reichweite der Tests war zu weit gefasst, die Prüfumfänge waren für beide Repositories gleich dargestellt, die Ausnahme für Administratoren fehlte, eine Zeitangabe war ungenau, und ein Detail zu den Produktionsabläufen gehört nicht in die öffentliche Fassung.
 
 ## 7. Aus dem Entwurf von Muse übernommen, aber nicht geprüft
 
