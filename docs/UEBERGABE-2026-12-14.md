@@ -79,7 +79,7 @@
 
 # UIQ — Übergabeprotokoll 14.12.2026 → 15.12.2026
 
-**Datum:** 14.12.2026 (Montag), Session vom Abend des 13.12. bis ca. 15:30 Uhr MEZ
+**Datum:** 14.12.2026 (Montag), Session vom Abend des 13.12. bis ca. 15:30 Uhr MEZ; Nachtrag für die Fortsetzung bis ca. 18:55 Uhr MEZ in Abschnitt 5
 **Status:** Keine Produktionsänderung in dieser Session. Forschungsseitig: Auswertungsskript H20 Ergänzung E12 abgenommen; Präregistrierung H20 in den Revisionen H20.13 und H20.14 verbindlich; Forschungsrepository auf privat umgestellt, Rohdaten von Datenanbietern nicht mehr in Git. Nutzungsanfragen an zwei Indexanbieter gesendet, Antworten ausstehend. Zugangsschutz der Webapp verbessert (Einzelheiten nur im privaten Aufgaben-Repository).
 **Zweck:** Öffentliche Kurzfassung. Belege, Prüfaufträge, Reviews und Sicherheitsdetails liegen im privaten Aufgaben-Repository.
 
@@ -119,3 +119,19 @@
 - **H21 vor dem Freeze:** Auswertungsfenster (ab 2017 oder Ersatzreihe), fehlende Handelstage, GEX-Ersatzregel.
 - **Literatur-Pull-Request** im Forschungsrepository: Merge nur nach Freigabe Axel.
 - **Weitere Nutzungsanfrage** für die übrigen Volatilitätsreihen der Phase 3 vor jeder Veröffentlichung dazu.
+
+## 5. Nachtrag: Fortsetzung 15:30 bis ca. 18:55 Uhr
+
+**Status:** Keine Produktionsänderung. Zielbild für die Phase-4-Präregistrierung abgenommen; Entscheidungen E1 bis E6 getroffen; Detailbelege im privaten Aufgaben-Repository (`docs/UEBERGABE-2026-12-14-DETAIL.md`, Abschnitt 7).
+
+1. **Übergabeprotokolle 12.12. und 13.12.** nachträglich rekonstruiert und abgelegt (hier und als Detailfassung im Aufgaben-Repository).
+2. **Allgemeinverständlicher Artikel zu historischen Marktdaten und Regimewechseln** in Fassung 4 (Axels Fassung 3 als Grundlage; Abschnitte zu langsamen Bärenmärkten, Zinsen, Anleihen und Inflation mit Stand 14.12.2026, neuen Modellansätzen, Risiken durch KI-gesteuerte Marktmanipulation, Schlussfolgerung für Anleger).
+3. **Zielbild „Renditefenster“:** legt fest, welche im Artikel beschriebenen Marktphasen UIQ erkennen soll (Wendepunkt, Eintritt in Stress, langsamer Abstieg, Aktien-Anleihen-Risikoregime; Regler und Qualitätsprüfung als Funktionen; Seitwärtsphase als Nicht-Ziel) und ordnet die bestehenden Hypothesen diesen Zielen zu. Vier Prüfrunden, eine Analyse der Analyse-Quelle; Entwurf 6.1 von Axel als Arbeitsgrundlage für Phase 4 abgenommen.
+4. **Entscheidungen E1, E2, E4, E5, E6** zum Zielbild getroffen; **E3** (Master-Shortlist in der Erholungsphase nach Panik) nach Neuvorlage und zwei Prüfrunden entschieden: in dieser Phase künftig nur Mean-Reversion-Longs. Umsetzung erst nach Abschluss von Runde 2, Risikostufe Sehr hoch, mit getrenntem Schattenbetrieb. Zwei Folgepunkte zu Abweichungen zwischen Server- und Browser-Ampeln als eigene Aufgaben angelegt.
+5. **Präregistrierung H20, Revision H20.15** (nur Dokumentation): Abweichungsvermerk zu einer Sichtung in einem Analysebericht; Schutzmaßnahme für Analyseaufträge präzisiert.
+
+**Neue Regel (Entscheidung Axel, 14.12.2026, 18:23):** Gesperrte Renditereihen werden aus bereitgestellten Datenpaketen weder berechnet noch ausgewertet noch ausgegeben, auch nicht für Kalenderjahreswerte, Faktenprüfungen oder Plausibilitätskontrollen. Allgemeine Marktdaten kommen aus unabhängigen öffentlichen Quellen. Jeder Analyse- oder Prüfauftrag nennt die Regel im Abschnitt „Grenze“.
+
+**Zusätzlich offen:**
+- Zielbild: Warnschwelle der WATCH-Regel vor der Umsetzung festlegen; prüfen, ob die v0.2-Multiplikatoren noch produktiv wirken.
+- Artikel (optional): Kasten zur aktuellen Marktlage nach den Notenbankterminen ab 17.12. aktualisieren.
