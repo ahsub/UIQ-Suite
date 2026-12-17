@@ -104,3 +104,46 @@ Als Kandidat **geparkt**, Wiedervorlage nach der Auswertung von Runde 2. Der pro
 4. Nachweis verspäteter Lauf neben kanonischem Stand weiterhin offen.
 5. Drei Vorschläge zum Prüfprozess aus der Rundenanalyse: Entscheidung Axel.
 6. Forschung, unverändert aus den Vortagen: Literatur-Pull-Request, Prüfauftrag Auswertung H20 mit Nachtrag, Entscheidungen H21, Zielbild-Warnschwelle und Prüfung der v0.2-Multiplikatoren.
+
+---
+
+## Teil 2 — Tagessession 17.12.2026 (ca. 06:30–19:45 MEZ)
+
+**Datum:** 17.12.2026 (Donnerstag), Tagessession
+**Status:** Eine Produktionsänderung: Client v520 (Schritt 3-C) ist live, die ausgelieferten Dateien sind per Prüfsumme bestätigt. Sonst nur Konzept- und Prozessarbeit. Der erste Nachtlauf mit v520 war bei Sessionende noch nicht gelaufen.
+**Zweck:** Öffentliche Kurzfassung der Tagessession. Belege, Commits und Entscheidungen im privaten Aufgaben-Repository (`docs/UEBERGABE-2026-12-17-DETAIL.md`, Teil 2). Teil 1 oben ist unverändert; seine offenen Punkte gelten nur, soweit sie unten nicht erledigt sind.
+
+### 1. Client v520 (Schritt 3-C) live
+
+- Der Pull Request wurde nach Freigabe von Axel mit einem Merge-Commit gemergt; Axel hat ihn per ZIP hochgeladen. Prüfung am Abend: Die ausgelieferten Dateien `index.html` und `help.html` stimmen per SHA-256 mit dem abgenommenen Stand überein, die Versionskennung ist v520.
+- Verhalten wie im Konzept: Ohne gültigen Server-Stand für den Referenztag zeigt das Morning Briefing „Kein verifizierter Marktstand“, kennzeichnet alle Werte als „Live (Client)“, zeigt keine Ampeln und ein eigenes KI-Briefing ohne Strategie-Abschnitte.
+- Ein Server-Stand liegt derzeit nicht vor, weil der Server die Tagesstände seit dem 15.12. ablehnt (Befund zur unvollständigen Tageszeile, siehe 2). Drei der vier inhaltlichen Abnahmekriterien erscheinen nur mit Server-Stand und sind deshalb noch offen.
+- Neue Befunde zum Client-Briefing im Live-Modus sind im Aufgaben-Repository festgehalten. Sie sind nicht durch v520 entstanden.
+- **Versionsnummer:** „v520“ war doppelt vergeben. Eine frühere, nie gemergte Änderung an den Strategie-Ausgaben (SUITE №82, Phase B) kommt jetzt als **v521**, mit ihren bisherigen Bedingungen.
+
+### 2. Datenstand des Aggregators: Schutzstufen-Konzept abgenommen
+
+- Untersuchung zur unvollständigen letzten Tageszeile der Kursdaten: Ergänzungsbericht zu Kursdatenquellen und Konzept „Schutzstufen“ (Laufstatus, Schutz der Lese-Schlüssel, Watchdog über den Laufzustand der Workflows, erkennbare Vollständigkeit von Veröffentlichungen, Lücken in Historien).
+- Das Konzept wurde nach zehn Prüfberichten und einer Eskalationsentscheidung nach dem Arbeitsmanifest von Axel **abgenommen. Das ist keine Umsetzungsfreigabe.**
+- Voraussetzungen der Umsetzung: eine Bereinigung der Symbolliste (eigene Entscheidung), eine geprüfte Regel für Lücken in den Historien (eigene Aufgabe) und eine Bestandsaufnahme der Leser.
+- Beschlossen sind ein zweiter abendlicher Watchdog-Start und begrenzte Wiederholungen bei Störungen der Workflow-Schnittstelle. Beides wird erst mit der Umsetzung wirksam.
+- Ein externer Kursabgleich ist bis nach der Auswertung von Runde 2 zurückgestellt.
+
+### 3. Prüfprozess
+
+- **Arbeitsmanifest 1.3 in Kraft:** neuer allgemeiner Fehlerkatalog mit vier Einträgen. Er gilt für alle Projekte, zusätzlich zum jeweiligen Projektkatalog, ab Risikostufe Mittel.
+- Eine Bestandsprüfung zu archivierten Tagesständen wurde abgenommen (Stufe 1). Stufe 2 bleibt bis nach Runde 2 gesperrt.
+
+### 4. Offene Punkte
+
+1. **Morgen früh:** erster Nachtlauf mit v520 prüfen. Wird der Tagesstand angenommen, die drei offenen Abnahmekriterien von v520 prüfen.
+2. **Makro-Kalender 2027:** einspielen in einer eigenen Nacht, nach Freigabe.
+3. **Schutzstufen:**
+   - Bereinigung der Symbolliste (Entscheidung Axel);
+   - Lücken-Regel der Historien;
+   - fehlerhafte Zusammenführung der Fundamentaldaten über Wochen;
+   - Reihenfolge der beiden Aufgaben (Entscheidung Axel).
+4. **Nutzungsbedingungen einer Kursdatenquelle** prüfen (getrennte Aufgabe).
+5. **Anfrage an einen Datenanbieter:** Versand durch Axel.
+6. **Strategie-Ausgaben (№82) als v521:** auf den aktuellen Stand aufsetzen und erneut prüfen.
+7. **Aus Teil 1 weiter offen:** Punkte 4 bis 6.
