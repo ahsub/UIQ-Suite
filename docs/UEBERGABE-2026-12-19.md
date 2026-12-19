@@ -137,3 +137,52 @@
    - Strategie-Ausgaben als v521;
    - Anfrage an einen Datenanbieter (Versand durch Axel);
    - Forschungspunkte.
+
+---
+
+# UIQ — Übergabeprotokoll 19.12.2026 → 22.12.2026 (Fortsetzung)
+
+**Datum:** 19.12.2026, 16:05 MEZ · **Status:** Arbeit unterbrochen (Nutzungskontingent), Fortsetzung frühestens Dienstag 22.12.2026 · **Zweck:** Stand Yahoo-Rohabruf (#144) und Replay-Gegenprobe
+
+Alle Unterlagen liegen in `ahsub/uiq-tracker`, Branch `entwurf-yahoo-rohabruf` (letzter Stand `d6ce1ea`). Ordner:
+- `docs/untersuchungen/`;
+- `reviews/yahoo-rohabruf/` (Prüfaufträge und Prüfberichte 04 bis 13, Abnahmen).
+
+## Erledigt am 19.12.
+
+1. **Abrufskript Yahoo-Rohabruf, Version 1.5:** Hinweise aus den Prüfberichten 05 bis 09 umgesetzt. Ergebnis:
+   - 221 Tests bestanden, Mutationsprobe 39 von 39 mit vorab festgelegten Tests.
+   - Testreihe auf Axels Mac unter Python 3.13.1: 221 von 221.
+2. **Abnahme und Abruffreigabe:** Hauptvorlage Entwurf 6.4, Entscheidung Axel 13:42. Ein einziger Abruf für Lauf #433 auf Axels Mac:
+   - Erster Start ohne Netzwerkzugriff, Abbruch an der Freigabe.
+   - Zweiter Start um 12:48 UTC mit genau einem Chart-Request, bestätigt von Axel um 13:51.
+3. **Ergebnis „unauffällig“:** Die Antwort von 12:48 UTC enthielt eine vollständige Zeile für R = 18.12., und yfinance behielt den Schlusskurs unter Python 3.13.1. Die Untersuchungsfrage zum Zustand um 01:04 UTC ist **nicht** beantwortet. Belege:
+   - Auswertung Fassung 2, Prüfbericht 10 „bestätigt mit Hinweisen“;
+   - Strukturauszug in `yahoo-rohabruf-ergebnis/`.
+4. **Hauptvorlage Entwurf 6.5:** neue Restannahme R-9 (`get` oder `cache_get` je nach Uhrzeit; beim Abruf kein Cache-Treffer).
+5. **Replay-Gegenprobe unter Python 3.11.18:** Vorlage Entwurf 2 von Axel abgenommen (15:29), Nachtrag 2.1 laut Prüfbericht 13 tragfähig.
+   - Werkzeug `rohantwort-replay/replay_rohantwort.py` 1.0 gebaut: 26 Tests, Mutationsprobe 18/18, Probelauf synthetisch.
+   - **Prüfbericht 13: „nicht freigabefähig“**, Blocker PB13-1.
+
+## Offen für Dienstag
+
+1. **PB13-1 umsetzen, blockierend:**
+   - Die Folge A/B erzwingen: A nur mit Pflichtvergleich gegen den echten Strukturauszug (SHA-256 `ffa86873…`), B nur gebunden an eine gültige, bestandene Ergebnisdatei von A (Eingabe-SHA, A-Auszug-SHA).
+   - Getrennte Status für die Gültigkeit eines Laufs und für die Gegenprobe; Negativtests.
+2. **Hinweise PB13-2 bis PB13-5:**
+   - genau ein Aufruf von `data.py` Z. 217;
+   - Test zur Nutzung der Ersatzobjekte für Datum und Uhrzeit;
+   - leere Felder statt `null`;
+   - Mutationen für fehlende Umleitung auf den lokalen Rechner und falsche Freigabe; Freigabe im Werkzeug ausdrücklich nur technisch.
+3. Danach **Prüfauftrag 14**.
+4. Nach Freigabefähigkeit eine **gesonderte Entscheidung Axels** für die zwei Läufe auf dem Mac:
+   - offline, mit `sudo`;
+   - vorher Python 3.11.18 installieren (Homebrew oder pyenv).
+
+## Weiterhin gültig
+
+- Kein weiterer Yahoo-Abruf freigegeben.
+- Rohdaten bleiben lokal unter `/Users/Axel/UIQ-Evidence/D26-A2/`.
+- Keine Produktionsänderung aus diesen Ergebnissen.
+- Auftrag B ist separat, Produktionsschritt C bleibt gesperrt.
+- Alle übrigen Sperren laut Pflicht-Header.
