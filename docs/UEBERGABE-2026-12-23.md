@@ -123,7 +123,6 @@
 
 - Konzept A1 (ko-aggregator privat) in Fassung 6 abgenommen (16:01). Messtest-Workflow im Aufgaben-Repository auf Pushes nach `main` begrenzt (U-c, gemergt 16:13).
 - Abrechnung: Zahlungsart hinterlegt, Budget für Actions ohne Stopp. Erste Kostenmessung 31.12.
-- Neu erkannt: Fehlermeldungen von yfinance können Titelnamen in öffentliche Protokolle schreiben. Im Schattenjob abgestellt; für den Aggregator-Job Teil von #166.
 - Ruht, bis D26 vorankommt.
 
 ## 4. Prozess
